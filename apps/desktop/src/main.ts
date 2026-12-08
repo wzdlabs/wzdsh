@@ -202,6 +202,11 @@ async function getStateSnapshot() {
   };
 }
 
+function desktopRoot(): string {
+  // The bundler bakes __dirname in at build time, so resolve from the app root at runtime instead.
+  return process.env.WZD_DESKTOP_ROOT?.trim() || app.getAppPath();
+}
+
 function createWindow(): void {
   mainWindow = new BrowserWindow({
     width: 1420,
@@ -211,7 +216,7 @@ function createWindow(): void {
     backgroundColor: "#0a0a0a",
     titleBarStyle: process.platform === "darwin" ? "hiddenInset" : "default",
     webPreferences: {
-      preload: join(__dirname, "preload.cjs"),
+      preload: join(desktopRoot(), "dist", "preload.cjs"),
       contextIsolation: true,
       nodeIntegration: false,
       webviewTag: true,
@@ -225,7 +230,7 @@ function createWindow(): void {
     return { action: "deny" };
   });
 
-  void mainWindow.loadFile(join(__dirname, "..", "index.html"));
+  void mainWindow.loadFile(join(desktopRoot(), "index.html"));
 }
 
 ipcMain.handle("wzd:bootstrap", async () => {
