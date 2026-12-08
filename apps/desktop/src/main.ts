@@ -1,4 +1,4 @@
-import { app, BrowserWindow, dialog, ipcMain, shell } from "electron";
+import { app, BrowserWindow, dialog, ipcMain, Menu, shell } from "electron";
 import { randomUUID } from "node:crypto";
 import { readFile, stat } from "node:fs/promises";
 import { homedir } from "node:os";
@@ -7,15 +7,21 @@ import {
   ConnectorSchema,
   FileConnectorRepository,
   FileModelProfileRepository,
+  FileSkillsSourceRepository,
   loadSkillCatalog,
   loadSkillDocument,
+  ModelProfileSchema,
   removeConnector,
+  removeModelProfile,
   selectModelProfile,
   upsertConnector,
+  upsertModelProfile,
   type AgentEvent,
   type ApprovalRequest,
+  type CredentialReference,
   type ImageAttachment,
   type ModelProfile,
+  type ModelTransport,
 } from "../../../packages/agent-core/src";
 import {
   createProviderClient,
@@ -28,9 +34,12 @@ import {
   type ExecutableTool,
 } from "../../../packages/agent-runtime/src";
 
+app.setName("WZD");
+
 const wzdRoot = process.env.WZD_HOME?.trim() || join(homedir(), ".wzd");
 const modelRepository = new FileModelProfileRepository(join(wzdRoot, "models.json"));
 const connectorRepository = new FileConnectorRepository(join(wzdRoot, "connectors.json"));
+const skillsSourceRepository = new FileSkillsSourceRepository(join(wzdRoot, "skills.json"));
 const secrets = new PlatformSecretStore();
 const mcpManager = new McpToolManager();
 
@@ -192,6 +201,7 @@ async function getStateSnapshot() {
     workspaceDir,
     assetsDir,
     skillsDir,
+    skillsSource: location.source,
     activeSkill: activeSkillName,
     skills,
     activeProfileId: modelConfig.activeProfileId,
@@ -203,8 +213,57 @@ async function getStateSnapshot() {
 }
 
 function desktopRoot(): string {
-  // The bundler bakes __dirname in at build time, so resolve from the app root at runtime instead.
   return process.env.WZD_DESKTOP_ROOT?.trim() || app.getAppPath();
+}
+
+function installAppMenu(): void {
+  const template: Electron.MenuItemConstructorOptions[] = [
+    ...(process.platform === "darwin"
+      ? [{
+          label: "WZD",
+          submenu: [
+            { role: "about" as const },
+            { type: "separator" as const },
+            { role: "hide" as const },
+            { role: "hideOthers" as const },
+            { role: "unhide" as const },
+            { type: "separator" as const },
+            { role: "quit" as const },
+          ],
+        }]
+      : []),
+    {
+      label: "Edit",
+      submenu: [
+        { role: "undo" },
+        { role: "redo" },
+        { type: "separator" },
+        { role: "cut" },
+        { role: "copy" },
+        { role: "paste" },
+        { role: "selectAll" },
+      ],
+    },
+    {
+      label: "View",
+      submenu: [
+        { role: "reload" },
+        { role: "toggleDevTools" },
+        { type: "separator" },
+        { role: "resetZoom" },
+        { role: "zoomIn" },
+        { role: "zoomOut" },
+      ],
+    },
+    {
+      label: "Window",
+      submenu: [
+        { role: "minimize" },
+        { role: "close" },
+      ],
+    },
+  ];
+  Menu.setApplicationMenu(Menu.buildFromTemplate(template));
 }
 
 function createWindow(): void {
@@ -233,6 +292,52 @@ function createWindow(): void {
   void mainWindow.loadFile(join(desktopRoot(), "index.html"));
 }
 
+function providerPreset(provider: string): {
+  transport: ModelTransport;
+  apiStyle: "responses" | "chat-completions";
+  baseUrl: string;
+  displayName: string;
+} {
+  if (provider === "gemini") {
+    return {
+      transport: "gemini",
+      apiStyle: "chat-completions",
+      baseUrl: "https://generativelanguage.googleapis.com/v1beta",
+      displayName: "Google Gemini",
+    };
+  }
+  if (provider === "anthropic") {
+    return {
+      transport: "anthropic",
+      apiStyle: "chat-completions",
+      baseUrl: "https://api.anthropic.com/v1",
+      displayName: "Anthropic",
+    };
+  }
+  if (provider === "openai") {
+    return {
+      transport: "openai-compatible",
+      apiStyle: "responses",
+      baseUrl: "https://api.openai.com/v1",
+      displayName: "OpenAI",
+    };
+  }
+  if (provider === "custom") {
+    return {
+      transport: "openai-compatible",
+      apiStyle: "chat-completions",
+      baseUrl: "http://127.0.0.1:11434/v1",
+      displayName: "Custom / Local",
+    };
+  }
+  return {
+    transport: "openai-compatible",
+    apiStyle: "chat-completions",
+    baseUrl: "https://openrouter.ai/api/v1",
+    displayName: "OpenRouter",
+  };
+}
+
 ipcMain.handle("wzd:bootstrap", async () => {
   await rebuildAgent();
   return getStateSnapshot();
@@ -252,6 +357,88 @@ ipcMain.handle("wzd:select-model", async (_event, profileId: string) => {
   return getStateSnapshot();
 });
 
+ipcMain.handle("wzd:add-model", async (_event, payload: {
+  provider: string;
+  id: string;
+  displayName?: string;
+  model: string;
+  baseUrl?: string;
+  apiKey?: string;
+  noKey?: boolean;
+}) => {
+  const preset = providerPreset(payload.provider);
+  const id = payload.id.trim().toLowerCase();
+  const model = payload.model.trim();
+  const baseUrl = payload.baseUrl?.trim() || preset.baseUrl;
+  const noKey = Boolean(payload.noKey);
+
+  if (!id || !model) {
+    throw new Error("Profile ID and model name are required.");
+  }
+  if (!noKey && !payload.apiKey?.trim()) {
+    throw new Error("API key is required unless No-Key / Local mode is enabled.");
+  }
+
+  const credential: CredentialReference = noKey
+    ? { type: "none" }
+    : { type: "keychain", service: "sh.wzd.models", account: id };
+
+  const profile = ModelProfileSchema.parse({
+    id,
+    displayName: payload.displayName?.trim() || preset.displayName,
+    source: payload.provider === "custom" ? (noKey ? "local" : "custom") : "byok",
+    transport: preset.transport,
+    apiStyle: preset.apiStyle,
+    model,
+    baseUrl,
+    credential,
+  });
+
+  let previousKey: string | null = null;
+  if (credential.type === "keychain") {
+    previousKey = await secrets.resolve(credential);
+    await secrets.save(credential, payload.apiKey!.trim());
+  }
+
+  try {
+    const client = createProviderClient(profile, secrets);
+    const testResult = await client.testConnection();
+    const current = await modelRepository.load();
+    await modelRepository.save(selectModelProfile(upsertModelProfile(current, profile), profile.id));
+    await rebuildAgent();
+    return {
+      testResult,
+      state: await getStateSnapshot(),
+    };
+  } catch (error) {
+    if (credential.type === "keychain") {
+      if (previousKey) await secrets.save(credential, previousKey);
+      else await secrets.remove(credential);
+    }
+    throw error;
+  }
+});
+
+ipcMain.handle("wzd:test-model", async (_event, profileId: string) => {
+  const config = await modelRepository.load();
+  const profile = config.profiles.find((item) => item.id === profileId);
+  if (!profile) throw new Error(`Model profile not found: ${profileId}`);
+  const client = createProviderClient(profile, secrets);
+  return await client.testConnection();
+});
+
+ipcMain.handle("wzd:remove-model", async (_event, profileId: string) => {
+  const current = await modelRepository.load();
+  const target = current.profiles.find((item) => item.id === profileId);
+  if (!target) throw new Error(`Model profile not found: ${profileId}`);
+  if (target.credential.type === "keychain") {
+    await secrets.remove(target.credential);
+  }
+  await modelRepository.save(removeModelProfile(current, profileId));
+  await rebuildAgent();
+  return getStateSnapshot();
+});
+
 ipcMain.handle("wzd:select-skill", async (_event, skillName: string | null) => {
   activeSkillName = skillName;
   if (agent) {
@@ -264,6 +451,22 @@ ipcMain.handle("wzd:select-skill", async (_event, skillName: string | null) => {
 ipcMain.handle("wzd:sync-skills", async () => {
   const result = await syncSkillsRepo({ wzdRoot });
   return { result, state: await getStateSnapshot() };
+});
+
+ipcMain.handle("wzd:link-skills-folder", async () => {
+  if (!mainWindow) return getStateSnapshot();
+  const chosen = await dialog.showOpenDialog(mainWindow, {
+    title: "Select Local wzd-skills Folder",
+    defaultPath: skillsDir,
+    properties: ["openDirectory"],
+  });
+  if (!chosen.canceled && chosen.filePaths[0]) {
+    const localPath = resolve(chosen.filePaths[0]);
+    const current = await skillsSourceRepository.load();
+    await skillsSourceRepository.save({ ...current, localPath });
+    await rebuildAgent();
+  }
+  return getStateSnapshot();
 });
 
 ipcMain.handle("wzd:pick-folder", async (_event, target: "workspace" | "assets") => {
@@ -284,6 +487,14 @@ ipcMain.handle("wzd:pick-folder", async (_event, target: "workspace" | "assets")
     }
   }
   return getStateSnapshot();
+});
+
+ipcMain.handle("wzd:open-folder", async (_event, target: "workspace" | "assets") => {
+  const dir = target === "workspace" ? workspaceDir : assetsDir;
+  if (dir) {
+    await shell.openPath(dir);
+  }
+  return { ok: Boolean(dir) };
 });
 
 ipcMain.handle("wzd:clear-assets", async () => {
@@ -359,7 +570,7 @@ ipcMain.handle("wzd:remove-connector", async (_event, id: string) => {
 
 ipcMain.handle("wzd:send", async (_event, message: string, images?: ImageAttachment[]) => {
   if (!agent) {
-    throw new Error("No model profile configured. Run `wzdsh models add` in Terminal first.");
+    throw new Error("No AI model connected yet. Click Models in the top bar to add an API key.");
   }
   return await agent.send(message, images);
 });
@@ -386,6 +597,7 @@ ipcMain.on("wzd:browser-response", (_event, payload: { requestId: string; result
 });
 
 app.whenReady().then(() => {
+  installAppMenu();
   createWindow();
   app.on("activate", () => {
     if (BrowserWindow.getAllWindows().length === 0) createWindow();

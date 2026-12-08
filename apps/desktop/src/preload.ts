@@ -3,9 +3,22 @@ import { contextBridge, ipcRenderer } from "electron";
 contextBridge.exposeInMainWorld("wzd", {
   bootstrap: () => ipcRenderer.invoke("wzd:bootstrap"),
   selectModel: (profileId: string) => ipcRenderer.invoke("wzd:select-model", profileId),
+  addModel: (payload: {
+    provider: string;
+    id: string;
+    displayName?: string;
+    model: string;
+    baseUrl?: string;
+    apiKey?: string;
+    noKey?: boolean;
+  }) => ipcRenderer.invoke("wzd:add-model", payload),
+  testModel: (profileId: string) => ipcRenderer.invoke("wzd:test-model", profileId),
+  removeModel: (profileId: string) => ipcRenderer.invoke("wzd:remove-model", profileId),
   selectSkill: (skillName: string | null) => ipcRenderer.invoke("wzd:select-skill", skillName),
   syncSkills: () => ipcRenderer.invoke("wzd:sync-skills"),
+  linkSkillsFolder: () => ipcRenderer.invoke("wzd:link-skills-folder"),
   pickFolder: (target: "workspace" | "assets") => ipcRenderer.invoke("wzd:pick-folder", target),
+  openFolder: (target: "workspace" | "assets") => ipcRenderer.invoke("wzd:open-folder", target),
   clearAssets: () => ipcRenderer.invoke("wzd:clear-assets"),
   pickImages: () => ipcRenderer.invoke("wzd:pick-images"),
   addConnector: (payload: {

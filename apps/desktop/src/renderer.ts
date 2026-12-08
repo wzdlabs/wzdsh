@@ -33,6 +33,7 @@ type AppState = {
   workspaceDir: string;
   assetsDir: string | null;
   skillsDir: string;
+  skillsSource?: string;
   activeSkill: string | null;
   skills: SkillSummary[];
   activeProfileId: string | null;
@@ -59,9 +60,25 @@ declare global {
     wzd: {
       bootstrap(): Promise<AppState>;
       selectModel(profileId: string): Promise<AppState>;
+      addModel(payload: {
+        provider: string;
+        id: string;
+        displayName?: string;
+        model: string;
+        baseUrl?: string;
+        apiKey?: string;
+        noKey?: boolean;
+      }): Promise<{
+        testResult: { modelAvailable: boolean; modelCount: number };
+        state: AppState;
+      }>;
+      testModel(profileId: string): Promise<{ modelAvailable: boolean; modelCount: number }>;
+      removeModel(profileId: string): Promise<AppState>;
       selectSkill(skillName: string | null): Promise<AppState>;
       syncSkills(): Promise<{ state: AppState }>;
+      linkSkillsFolder(): Promise<AppState>;
       pickFolder(target: "workspace" | "assets"): Promise<AppState>;
+      openFolder(target: "workspace" | "assets"): Promise<{ ok: boolean }>;
       clearAssets(): Promise<AppState>;
       pickImages(): Promise<ImageAttachment[]>;
       addConnector(payload: {
@@ -106,11 +123,20 @@ const ICONS = {
   terminal: `<svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg>`,
   plug: `<svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22v-5"/><path d="M9 8V2"/><path d="M15 8V2"/><path d="M18 8v5a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4V8Z"/></svg>`,
   shield: `<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>`,
+  sparkles: `<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3Z"/></svg>`,
   check: `<svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>`,
   x: `<svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>`,
   power: `<svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18.36 6.64a9 9 0 1 1-12.73 0"/><line x1="12" y1="2" x2="12" y2="12"/></svg>`,
   trash: `<svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/></svg>`,
   alert: `<svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>`,
+};
+
+const PROVIDER_DEFAULTS: Record<string, { id: string; model: string; baseUrl: string }> = {
+  openrouter: { id: "openrouter", model: "anthropic/claude-sonnet-4.5", baseUrl: "" },
+  gemini: { id: "gemini", model: "gemini-2.5-pro", baseUrl: "" },
+  anthropic: { id: "anthropic", model: "claude-sonnet-4-5", baseUrl: "" },
+  openai: { id: "openai", model: "gpt-5", baseUrl: "" },
+  custom: { id: "local", model: "qwen2.5:14b", baseUrl: "http://127.0.0.1:11434/v1" },
 };
 
 function skillIcon(name: string): string {
@@ -137,6 +163,7 @@ const workspacePathEl = document.getElementById("workspacePath")!;
 const assetsPathEl = document.getElementById("assetsPath")!;
 const connectorList = document.getElementById("connectorList")!;
 const connectorForm = document.getElementById("connectorForm") as HTMLFormElement;
+const chatPane = document.getElementById("chatPane")!;
 const messagesEl = document.getElementById("messages")!;
 const attachmentStrip = document.getElementById("attachmentStrip")!;
 const promptInput = document.getElementById("promptInput") as HTMLTextAreaElement;
@@ -146,34 +173,156 @@ const toggleBrowserBtn = document.getElementById("toggleBrowserBtn") as HTMLButt
 const browserView = document.getElementById("browserView") as WebviewElement;
 const browserUrlInput = document.getElementById("browserUrl") as HTMLInputElement;
 
+const modelsModal = document.getElementById("modelsModal")!;
+const savedModelsList = document.getElementById("savedModelsList")!;
+const addModelForm = document.getElementById("addModelForm") as HTMLFormElement;
+const mProvider = document.getElementById("mProvider") as HTMLSelectElement;
+const mId = document.getElementById("mId") as HTMLInputElement;
+const mModel = document.getElementById("mModel") as HTMLInputElement;
+const mBaseUrl = document.getElementById("mBaseUrl") as HTMLInputElement;
+const mApiKey = document.getElementById("mApiKey") as HTMLInputElement;
+const mNoKey = document.getElementById("mNoKey") as HTMLInputElement;
+const saveModelBtn = document.getElementById("saveModelBtn") as HTMLButtonElement;
+const modelFormStatus = document.getElementById("modelFormStatus")!;
+
+let currentState: AppState | null = null;
 let pendingImages: ImageAttachment[] = [];
 let totalTokens = 0;
 let sending = false;
+let hasConversation = false;
+
+function renderWelcome(): void {
+  if (hasConversation) return;
+  const activeSkill = currentState?.activeSkill;
+  const heading = activeSkill ? `Ready to run ${activeSkill}` : "What are we working on today?";
+  const subtitle = activeSkill
+    ? "Your active skill is loaded. Drop visuals here, pick a client folder on the left, or open the Browser pane."
+    : "Choose a skill in the sidebar, pick your client workspace, or attach product visuals to start drafting.";
+
+  messagesEl.innerHTML = `
+    <div class="welcome">
+      <div class="welcome-badge">${ICONS.sparkles}</div>
+      <div>
+        <h1>${escapeHtml(heading)}</h1>
+        <p>${escapeHtml(subtitle)}</p>
+      </div>
+      <div class="starter-grid">
+        <button class="starter-card" type="button" data-starter="folder">
+          <strong>Pick Client Folder</strong>
+          <span>Choose where drafts &amp; briefs save on your Mac</span>
+        </button>
+        <button class="starter-card" type="button" data-starter="assets">
+          <strong>Mount Brand Assets</strong>
+          <span>Connect Google Drive or creatives read-only</span>
+        </button>
+        <button class="starter-card" type="button" data-starter="browser">
+          <strong>Open Live Browser</strong>
+          <span>Inspect Klaviyo, Meta Ads, or Notion side by side</span>
+        </button>
+      </div>
+    </div>
+  `;
+
+  messagesEl.querySelectorAll("[data-starter]").forEach((btn) => {
+    btn.addEventListener("click", async () => {
+      const action = (btn as HTMLElement).dataset.starter;
+      if (action === "folder") renderState(await window.wzd.pickFolder("workspace"));
+      else if (action === "assets") renderState(await window.wzd.pickFolder("assets"));
+      else if (action === "browser") {
+        workspaceGrid.classList.add("browser-open");
+        toggleBrowserBtn.classList.add("active");
+      }
+    });
+  });
+}
+
+function clearWelcomeIfNeeded(): void {
+  if (!hasConversation) {
+    hasConversation = true;
+    messagesEl.innerHTML = "";
+  }
+}
+
+function renderSavedModels(state: AppState): void {
+  savedModelsList.innerHTML = "";
+  if (state.profiles.length === 0) {
+    savedModelsList.innerHTML = `<div class="skill-desc">No AI models connected yet. Add one below to get started.</div>`;
+    return;
+  }
+  for (const profile of state.profiles) {
+    const row = document.createElement("div");
+    row.className = `saved-model-row${profile.id === state.activeProfileId ? " active" : ""}`;
+    row.innerHTML =
+      `<div><div class="skill-name">${escapeHtml(profile.displayName)} <span style="color:var(--faint);font-weight:400;">(${escapeHtml(profile.id)})</span></div>` +
+      `<div class="skill-desc">${escapeHtml(profile.model)} · ${escapeHtml(profile.transport)}</div></div>`;
+
+    const actions = document.createElement("div");
+    actions.className = "section-actions";
+
+    const testBtn = document.createElement("button");
+    testBtn.type = "button";
+    testBtn.className = "mini-btn";
+    testBtn.textContent = "Test";
+    testBtn.addEventListener("click", async () => {
+      testBtn.textContent = "Testing...";
+      try {
+        const res = await window.wzd.testModel(profile.id);
+        setFormStatus(`Connected to ${profile.displayName}: ${res.modelCount} models visible.`, "ok");
+      } catch (error) {
+        setFormStatus(error instanceof Error ? error.message : String(error), "error");
+      } finally {
+        testBtn.textContent = "Test";
+      }
+    });
+
+    const removeBtn = document.createElement("button");
+    removeBtn.type = "button";
+    removeBtn.className = "mini-btn";
+    removeBtn.title = "Remove profile";
+    removeBtn.innerHTML = ICONS.trash;
+    removeBtn.addEventListener("click", async () => {
+      renderState(await window.wzd.removeModel(profile.id));
+    });
+
+    actions.append(testBtn, removeBtn);
+    row.append(actions);
+    savedModelsList.append(row);
+  }
+}
+
+function setFormStatus(message: string, kind: "ok" | "error" | "" = ""): void {
+  modelFormStatus.textContent = message;
+  modelFormStatus.className = `form-status${kind ? ` ${kind}` : ""}`;
+}
 
 function renderState(state: AppState): void {
+  currentState = state;
+
   modelSelect.innerHTML = "";
   if (state.profiles.length === 0) {
     const opt = document.createElement("option");
-    opt.textContent = "No model — run wzdsh models add";
+    opt.textContent = "Add a model →";
     modelSelect.append(opt);
   } else {
     for (const profile of state.profiles) {
       const opt = document.createElement("option");
       opt.value = profile.id;
-      opt.textContent = `${profile.id} · ${profile.model}`;
+      opt.textContent = `${profile.displayName} · ${profile.model}`;
       opt.selected = profile.id === state.activeProfileId;
       modelSelect.append(opt);
     }
   }
 
+  renderSavedModels(state);
+
   workspacePathEl.textContent = state.workspaceDir;
-  assetsPathEl.textContent = state.assetsDir ?? "None mounted (Google Drive / client assets)";
+  assetsPathEl.textContent = state.assetsDir ?? "None mounted (Google Drive / creatives)";
 
   skillList.innerHTML = "";
   if (state.skills.length === 0) {
     const empty = document.createElement("div");
     empty.className = "skill-desc";
-    empty.textContent = "No skills synced yet. Click Sync to pull wzdlabs/wzd-skills.";
+    empty.textContent = "No skills loaded yet. Click Link to choose a local folder or Sync to pull from GitHub.";
     skillList.append(empty);
   } else {
     for (const skill of state.skills) {
@@ -182,7 +331,7 @@ function renderState(state: AppState): void {
       btn.className = `skill-item${state.activeSkill === skill.name ? " active" : ""}`;
       btn.innerHTML =
         `<div class="skill-head"><span class="skill-icon">${skillIcon(skill.name)}</span><div class="skill-name">${escapeHtml(skill.name)}</div></div>` +
-        `<div class="skill-desc">${escapeHtml(skill.description.slice(0, 92))}</div>`;
+        `<div class="skill-desc">${escapeHtml(skill.description.slice(0, 88))}</div>`;
       btn.addEventListener("click", async () => {
         const next = state.activeSkill === skill.name ? null : skill.name;
         renderState(await window.wzd.selectSkill(next));
@@ -203,8 +352,7 @@ function renderState(state: AppState): void {
       row.className = "connector-item";
       row.innerHTML = `<div><div class="skill-name">${escapeHtml(conn.name)}</div><div class="skill-desc">${escapeHtml(conn.id)} · ${conn.approval}</div></div>`;
       const actions = document.createElement("div");
-      actions.style.display = "flex";
-      actions.style.gap = "4px";
+      actions.className = "section-actions";
 
       const toggleBtn = document.createElement("button");
       toggleBtn.type = "button";
@@ -230,6 +378,8 @@ function renderState(state: AppState): void {
       connectorList.append(row);
     }
   }
+
+  if (!hasConversation) renderWelcome();
 }
 
 function renderAttachments(): void {
@@ -252,6 +402,7 @@ function renderAttachments(): void {
 }
 
 function appendUserMessage(text: string, images: ImageAttachment[]): void {
+  clearWelcomeIfNeeded();
   const el = document.createElement("div");
   el.className = "msg user";
   el.textContent = text;
@@ -271,14 +422,16 @@ function appendUserMessage(text: string, images: ImageAttachment[]): void {
 }
 
 function appendAssistantMessage(markdown: string): void {
+  clearWelcomeIfNeeded();
   const el = document.createElement("div");
   el.className = "msg assistant";
-  el.innerHTML = `<div class="label">${ICONS.terminal}<span>wzd</span></div><div>${renderSimpleMarkdown(markdown)}</div>`;
+  el.innerHTML = `<div class="label">${ICONS.sparkles}<span>WZD</span></div><div>${renderSimpleMarkdown(markdown)}</div>`;
   messagesEl.append(el);
   messagesEl.scrollTop = messagesEl.scrollHeight;
 }
 
 function appendToolPill(iconHtml: string, text: string, isError = false): void {
+  clearWelcomeIfNeeded();
   const el = document.createElement("div");
   el.className = `tool-pill${isError ? " error" : ""}`;
   el.innerHTML = `${iconHtml}<span>${escapeHtml(text)}</span>`;
@@ -348,6 +501,7 @@ window.wzd.onEvent((event) => {
 });
 
 window.wzd.onApprovalRequest((request) => {
+  clearWelcomeIfNeeded();
   const card = document.createElement("div");
   card.className = "approval-card";
   card.innerHTML = `<div class="approval-head">${ICONS.shield}<span>APPROVAL REQUIRED · ${escapeHtml(request.toolName)}</span></div><pre>${escapeHtml(request.details)}</pre>`;
@@ -409,8 +563,77 @@ window.wzd.onBrowserRequest(async ({ requestId, action }) => {
   }
 });
 
+// Drag & drop images onto chat pane
+chatPane.addEventListener("dragover", (event) => {
+  event.preventDefault();
+  chatPane.classList.add("drag-over");
+});
+chatPane.addEventListener("dragleave", () => chatPane.classList.remove("drag-over"));
+chatPane.addEventListener("drop", async (event) => {
+  event.preventDefault();
+  chatPane.classList.remove("drag-over");
+  const files = Array.from(event.dataTransfer?.files ?? []);
+  for (const file of files) {
+    if (!["image/png", "image/jpeg", "image/webp", "image/gif"].includes(file.type)) continue;
+    if (file.size > 6 * 1024 * 1024) continue;
+    const base64 = await new Promise<string>((resolve) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(String(reader.result ?? "").split(",")[1] ?? "");
+      reader.readAsDataURL(file);
+    });
+    if (base64) {
+      pendingImages.push({ mimeType: file.type, base64, label: file.name });
+    }
+  }
+  renderAttachments();
+});
+
+// Models modal
+document.getElementById("manageModelsBtn")!.addEventListener("click", () => {
+  setFormStatus("");
+  modelsModal.classList.add("open");
+});
+document.getElementById("closeModelsModal")!.addEventListener("click", () => modelsModal.classList.remove("open"));
+modelsModal.addEventListener("click", (event) => {
+  if (event.target === modelsModal) modelsModal.classList.remove("open");
+});
+mProvider.addEventListener("change", () => {
+  const preset = PROVIDER_DEFAULTS[mProvider.value] ?? PROVIDER_DEFAULTS.openrouter!;
+  mId.value = preset.id;
+  mModel.value = preset.model;
+  mBaseUrl.value = preset.baseUrl;
+  mNoKey.checked = mProvider.value === "custom";
+});
+addModelForm.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  setFormStatus("Testing connection and saving to macOS Keychain...");
+  saveModelBtn.disabled = true;
+  try {
+    const res = await window.wzd.addModel({
+      provider: mProvider.value,
+      id: mId.value,
+      model: mModel.value,
+      baseUrl: mBaseUrl.value,
+      apiKey: mApiKey.value,
+      noKey: mNoKey.checked,
+    });
+    renderState(res.state);
+    mApiKey.value = "";
+    setFormStatus(`Connected (${res.testResult.modelCount} models visible) and selected.`, "ok");
+  } catch (error) {
+    setFormStatus(error instanceof Error ? error.message : String(error), "error");
+  } finally {
+    saveModelBtn.disabled = false;
+  }
+});
+
 modelSelect.addEventListener("change", async () => {
-  if (modelSelect.value) renderState(await window.wzd.selectModel(modelSelect.value));
+  if (modelSelect.value && currentState?.profiles.some((p) => p.id === modelSelect.value)) {
+    renderState(await window.wzd.selectModel(modelSelect.value));
+  }
+});
+document.getElementById("linkSkillsBtn")!.addEventListener("click", async () => {
+  renderState(await window.wzd.linkSkillsFolder());
 });
 document.getElementById("syncSkillsBtn")!.addEventListener("click", async () => {
   try {
@@ -420,6 +643,9 @@ document.getElementById("syncSkillsBtn")!.addEventListener("click", async () => 
   } catch (error) {
     appendToolPill(ICONS.alert, `Sync failed: ${error instanceof Error ? error.message : String(error)}`, true);
   }
+});
+document.getElementById("openWorkspaceBtn")!.addEventListener("click", () => {
+  void window.wzd.openFolder("workspace");
 });
 document.getElementById("pickWorkspaceBtn")!.addEventListener("click", async () => {
   renderState(await window.wzd.pickFolder("workspace"));
@@ -437,7 +663,8 @@ document.getElementById("attachImageBtn")!.addEventListener("click", async () =>
 });
 document.getElementById("clearChatBtn")!.addEventListener("click", async () => {
   await window.wzd.clearHistory();
-  messagesEl.innerHTML = "";
+  hasConversation = false;
+  renderWelcome();
 });
 document.getElementById("toggleConnectorFormBtn")!.addEventListener("click", () => {
   connectorForm.classList.toggle("open");
@@ -491,5 +718,4 @@ promptInput.addEventListener("keydown", (event) => {
 
 void window.wzd.bootstrap().then((state) => {
   renderState(state);
-  appendAssistantMessage("Ready. Select a skill on the left, mount a client workspace/assets folder, or open the Browser pane to inspect a live page.");
 });
