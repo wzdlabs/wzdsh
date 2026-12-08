@@ -5,49 +5,48 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta
       name="description"
-      content="WZD.SH — A modular terminal and desktop agent runtime powered by independent skills, official AI model APIs, MCP connectors, and hard approval gates."
+      content="WZD is built to run your skills cleanly. Sync wzdlabs/wzd-skills, connect any official AI model API, inspect brand assets with vision, and approve every live action."
     >
-    <meta name="theme-color" content="#f5f3ee">
-    <meta property="og:title" content="WZD.SH — Modular Skills Agent for Terminal &amp; Desktop">
+    <meta name="theme-color" content="#f7f7f4">
+    <meta property="og:title" content="WZD — The skills agent for terminal and desktop">
     <meta
       property="og:description"
-      content="Sync an independent skills repo, pick any official AI model API, draft locally with vision and MCP plugins, and approve every live action."
+      content="Run decoupled workflows from wzdlabs/wzd-skills across OpenRouter, Gemini, Anthropic, OpenAI, and MCP connectors."
     >
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://wzd.sh">
     <link
       rel="icon"
-      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='10' fill='%23e8451e'/%3E%3Cpath d='M16 20h10l6 17 6-17h10L37 46h-10L16 20Z' fill='%23f5f3ee'/%3E%3C/svg%3E"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23181817'/%3E%3Cpath d='M16 20h9l7 18 7-18h9L36 46h-8L16 20Z' fill='%23f7f7f4'/%3E%3C/svg%3E"
     >
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link
-      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap"
       rel="stylesheet"
     >
-    <title>WZD.SH — Modular Skills Agent</title>
+    <title>WZD — The skills agent for terminal and desktop</title>
     <style>
       :root {
-        --bg: #f5f3ee;
-        --surface: #fcfbf8;
-        --surface-2: #ece8df;
-        --ink: #151412;
-        --ink-2: #4b4740;
-        --ink-3: #7c776e;
-        --rule: rgba(21, 20, 18, 0.14);
-        --rule-strong: #151412;
-        --signal: #e8451e;
-        --signal-soft: rgba(232, 69, 30, 0.1);
-        --pine: #19543e;
-        --pine-soft: rgba(25, 84, 62, 0.1);
-        --console-bg: #181715;
-        --console-surface: #22201d;
-        --console-ink: #f3efe6;
-        --console-muted: #9e988c;
-        --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-        --font-serif: "Instrument Serif", Georgia, serif;
-        --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
-        --max: 1240px;
+        --bg: #f7f7f4;
+        --card: #f0efe9;
+        --card-hover: #eae8e0;
+        --ink: #1c1b18;
+        --ink-2: #62605b;
+        --ink-3: #8c8982;
+        --border: rgba(28, 27, 24, 0.08);
+        --border-strong: rgba(28, 27, 24, 0.14);
+        --accent: #f54e00;
+        --accent-soft: rgba(245, 78, 0, 0.1);
+        --win-bg: #141413;
+        --win-side: #191917;
+        --win-bar: #1f1f1c;
+        --win-border: rgba(255, 255, 255, 0.09);
+        --win-ink: #ecebe6;
+        --win-muted: #8c8a84;
+        --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+        --max: 1260px;
         color-scheme: light;
       }
 
@@ -61,14 +60,13 @@
 
       body {
         margin: 0;
-        background-color: var(--bg);
-        background-image: radial-gradient(rgba(21, 20, 18, 0.08) 1px, transparent 1px);
-        background-size: 24px 24px;
+        background: var(--bg);
         color: var(--ink);
         font-family: var(--font-sans);
-        font-size: 16px;
-        line-height: 1.55;
+        font-size: 15px;
+        line-height: 1.5;
         -webkit-font-smoothing: antialiased;
+        text-rendering: optimizeLegibility;
       }
 
       a {
@@ -81,1215 +79,1727 @@
         color: inherit;
       }
 
-      .wrap {
+      .container {
         width: min(var(--max), calc(100% - 48px));
         margin-inline: auto;
       }
 
-      /* Topbar */
-      .topbar {
+      /* Header */
+      .header {
         position: sticky;
         top: 0;
-        z-index: 30;
-        background: rgba(245, 243, 238, 0.92);
-        backdrop-filter: blur(10px);
-        border-bottom: 1.5px solid var(--rule-strong);
+        z-index: 40;
+        background: rgba(247, 247, 244, 0.86);
+        backdrop-filter: blur(14px);
       }
 
-      .topbar-inner {
-        display: flex;
+      .header-inner {
+        display: grid;
+        grid-template-columns: 1fr auto 1fr;
         align-items: center;
-        justify-content: space-between;
-        height: 64px;
-        gap: 20px;
+        height: 58px;
       }
 
-      .mark {
+      .logo {
         display: inline-flex;
         align-items: center;
-        gap: 10px;
-        font-family: var(--font-mono);
+        gap: 9px;
         font-weight: 600;
         font-size: 14px;
-        letter-spacing: 0.04em;
+        letter-spacing: -0.02em;
+        width: fit-content;
       }
 
-      .mark-chip {
-        display: inline-grid;
+      .logo-mark {
+        width: 22px;
+        height: 22px;
+        border-radius: 5px;
+        background: var(--ink);
+        color: var(--bg);
+        display: grid;
         place-items: center;
-        width: 24px;
-        height: 24px;
-        background: var(--signal);
-        color: var(--surface);
-        font-size: 12px;
-        font-weight: 700;
-        border-radius: 4px;
+        font-size: 11px;
+        font-weight: 600;
+        font-family: var(--font-mono);
       }
 
       .nav {
         display: flex;
         align-items: center;
-        gap: 28px;
-        font-family: var(--font-mono);
-        font-size: 12px;
-        text-transform: uppercase;
-        letter-spacing: 0.06em;
+        gap: 26px;
+        font-size: 13.5px;
         color: var(--ink-2);
+      }
+
+      .nav a {
+        transition: color 140ms ease;
       }
 
       .nav a:hover {
-        color: var(--signal);
+        color: var(--ink);
       }
 
-      .top-meta {
+      .header-actions {
         display: flex;
         align-items: center;
-        gap: 12px;
+        justify-content: flex-end;
+        gap: 8px;
       }
 
-      .rev-badge {
-        font-family: var(--font-mono);
-        font-size: 11px;
-        padding: 4px 9px;
-        border: 1px solid var(--rule-strong);
-        background: var(--surface);
-        border-radius: 3px;
-      }
-
-      .repo-btn {
-        font-family: var(--font-mono);
-        font-size: 12px;
-        font-weight: 500;
-        padding: 7px 14px;
-        background: var(--ink);
-        color: var(--surface);
-        border-radius: 4px;
-        transition: background 150ms ease, transform 150ms ease;
-      }
-
-      .repo-btn:hover {
-        background: var(--signal);
-        transform: translateY(-1px);
-      }
-
-      /* Asymmetric Hero */
-      .hero {
-        padding: 64px 0 72px;
-        border-bottom: 1.5px solid var(--rule-strong);
-      }
-
-      .hero-grid {
-        display: grid;
-        grid-template-columns: 1.05fr 0.95fr;
-        gap: 44px;
-        align-items: start;
-      }
-
-      .eyebrow {
+      .pill-ghost {
+        height: 30px;
+        padding: 0 12px;
+        border-radius: 999px;
+        border: 1px solid var(--border-strong);
+        background: transparent;
         display: inline-flex;
         align-items: center;
-        gap: 8px;
-        font-family: var(--font-mono);
-        font-size: 11px;
-        text-transform: uppercase;
-        letter-spacing: 0.1em;
-        color: var(--pine);
-        background: var(--pine-soft);
-        padding: 5px 10px;
-        border-radius: 3px;
-        margin: 0 0 22px;
-      }
-
-      .eyebrow-dot {
-        width: 7px;
-        height: 7px;
-        border-radius: 50%;
-        background: var(--pine);
-      }
-
-      h1 {
-        margin: 0;
-        font-size: clamp(44px, 5.4vw, 72px);
-        line-height: 0.98;
-        letter-spacing: -0.035em;
-        font-weight: 800;
-      }
-
-      h1 em {
-        font-family: var(--font-serif);
-        font-style: italic;
-        font-weight: 400;
-        color: var(--signal);
-        font-size: 1.12em;
-        letter-spacing: -0.01em;
-      }
-
-      .hero-lead {
-        margin: 24px 0 30px;
-        font-size: 18px;
-        line-height: 1.6;
-        color: var(--ink-2);
-        max-width: 540px;
-      }
-
-      .cmd-box {
-        background: var(--surface);
-        border: 1.5px solid var(--rule-strong);
-        border-radius: 6px;
-        box-shadow: 5px 5px 0 var(--ink);
-        overflow: hidden;
-        max-width: 560px;
-      }
-
-      .cmd-tabs {
-        display: flex;
-        border-bottom: 1px solid var(--rule);
-        background: var(--surface-2);
-      }
-
-      .cmd-tab {
-        flex: 1;
-        border: 0;
-        border-right: 1px solid var(--rule);
-        background: transparent;
-        padding: 9px 12px;
-        font-family: var(--font-mono);
-        font-size: 11px;
-        text-transform: uppercase;
-        letter-spacing: 0.08em;
-        color: var(--ink-2);
-        cursor: pointer;
-      }
-
-      .cmd-tab:last-child {
-        border-right: 0;
-      }
-
-      .cmd-tab.active {
-        background: var(--surface);
-        color: var(--ink);
-        font-weight: 600;
-        box-shadow: inset 0 -2px 0 var(--signal);
-      }
-
-      .cmd-body {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 12px;
-        padding: 15px 16px;
-      }
-
-      .cmd-code {
-        font-family: var(--font-mono);
         font-size: 13px;
         color: var(--ink);
-        overflow-x: auto;
-        white-space: nowrap;
+        cursor: pointer;
+        transition: background 140ms ease;
       }
 
-      .cmd-code .prompt {
-        color: var(--signal);
-        font-weight: 600;
-        margin-right: 8px;
+      .pill-ghost:hover {
+        background: rgba(28, 27, 24, 0.05);
       }
 
-      .copy-btn {
-        flex-shrink: 0;
-        border: 1px solid var(--rule-strong);
-        background: var(--bg);
-        padding: 6px 12px;
-        border-radius: 4px;
+      .pill-dark {
+        height: 30px;
+        padding: 0 13px;
+        border-radius: 999px;
+        border: 0;
+        background: var(--ink);
+        color: var(--bg);
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 13px;
+        font-weight: 500;
+        cursor: pointer;
+        transition: opacity 140ms ease;
+      }
+
+      .pill-dark:hover {
+        opacity: 0.86;
+      }
+
+      /* Hero */
+      .hero {
+        padding: 78px 0 44px;
+      }
+
+      .hero-copy {
+        max-width: 620px;
+      }
+
+      .hero h1 {
+        margin: 0;
+        font-size: clamp(28px, 3.1vw, 38px);
+        line-height: 1.22;
+        font-weight: 400;
+        letter-spacing: -0.025em;
+        color: var(--ink);
+      }
+
+      .hero-actions {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-top: 22px;
+      }
+
+      .cta-primary {
+        height: 42px;
+        padding: 0 18px;
+        border-radius: 999px;
+        border: 0;
+        background: var(--ink);
+        color: var(--bg);
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        font-size: 14px;
+        font-weight: 500;
+        cursor: pointer;
+        transition: opacity 150ms ease, transform 150ms ease;
+      }
+
+      .cta-primary:hover {
+        opacity: 0.88;
+      }
+
+      .cta-primary .cmd-tag {
         font-family: var(--font-mono);
-        font-size: 11px;
-        font-weight: 600;
-        text-transform: uppercase;
-        letter-spacing: 0.06em;
+        font-size: 12.5px;
+        color: rgba(247, 247, 244, 0.72);
+      }
+
+      .cta-secondary {
+        height: 42px;
+        padding: 0 16px;
+        border-radius: 999px;
+        border: 1px solid var(--border-strong);
+        background: transparent;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 14px;
+        color: var(--ink-2);
         cursor: pointer;
         transition: background 140ms ease, color 140ms ease;
       }
 
-      .copy-btn:hover {
-        background: var(--ink);
-        color: var(--surface);
+      .cta-secondary:hover {
+        background: var(--card);
+        color: var(--ink);
       }
 
-      .hero-specs {
-        margin-top: 28px;
-        display: grid;
-        grid-template-columns: repeat(3, 1fr);
-        gap: 16px;
-        max-width: 560px;
+      /* Atmospheric Canvas Frames (Cursor Signature) */
+      .stage {
+        margin-top: 44px;
+        border-radius: 10px;
+        padding: 46px 46px 52px;
+        position: relative;
+        overflow: hidden;
+        border: 1px solid var(--border);
       }
 
-      .spec-tile {
-        border-top: 1.5px solid var(--rule-strong);
-        padding-top: 10px;
+      .stage-hero {
+        background:
+          radial-gradient(ellipse 85% 65% at 15% 18%, rgba(196, 174, 134, 0.78), transparent 62%),
+          radial-gradient(ellipse 75% 70% at 88% 22%, rgba(92, 118, 102, 0.74), transparent 60%),
+          radial-gradient(ellipse 90% 60% at 50% 95%, rgba(69, 63, 52, 0.92), transparent 70%),
+          linear-gradient(155deg, #5e6150 0%, #3d463f 48%, #282722 100%);
       }
 
-      .spec-val {
-        display: block;
-        font-family: var(--font-mono);
-        font-size: 16px;
-        font-weight: 600;
+      .stage-warm {
+        background:
+          radial-gradient(ellipse 80% 70% at 20% 25%, rgba(214, 173, 136, 0.8), transparent 65%),
+          radial-gradient(ellipse 70% 70% at 85% 80%, rgba(112, 92, 76, 0.82), transparent 65%),
+          linear-gradient(140deg, #988068 0%, #685848 52%, #3d342d 100%);
       }
 
-      .spec-lbl {
-        display: block;
-        font-size: 12px;
-        color: var(--ink-3);
-        margin-top: 2px;
+      .stage-slate {
+        background:
+          radial-gradient(ellipse 75% 65% at 80% 20%, rgba(154, 170, 178, 0.78), transparent 60%),
+          radial-gradient(ellipse 80% 70% at 15% 85%, rgba(76, 86, 88, 0.85), transparent 65%),
+          linear-gradient(150deg, #6b7679 0%, #444d50 55%, #272c2e 100%);
       }
 
-      /* Interactive Workbench Preview */
-      .workbench {
-        background: var(--console-bg);
-        color: var(--console-ink);
-        border: 1.5px solid var(--rule-strong);
-        border-radius: 8px;
-        box-shadow: 8px 8px 0 rgba(21, 20, 18, 0.16);
+      .stage-forest {
+        background:
+          radial-gradient(ellipse 80% 65% at 25% 20%, rgba(145, 165, 134, 0.75), transparent 62%),
+          radial-gradient(ellipse 75% 75% at 85% 78%, rgba(60, 77, 65, 0.88), transparent 64%),
+          linear-gradient(145deg, #5a6a58 0%, #374539 54%, #202722 100%);
+      }
+
+      .stage::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        opacity: 0.16;
+        pointer-events: none;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
+      }
+
+      /* Floating macOS App Window */
+      .app-window {
+        position: relative;
+        z-index: 2;
+        background: var(--win-bg);
+        color: var(--win-ink);
+        border: 1px solid rgba(255, 255, 255, 0.14);
+        border-radius: 10px;
+        box-shadow: 0 28px 70px rgba(10, 10, 8, 0.45), 0 4px 16px rgba(10, 10, 8, 0.28);
         overflow: hidden;
       }
 
-      .wb-head {
+      .win-bar {
         display: flex;
         align-items: center;
         justify-content: space-between;
-        padding: 12px 16px;
-        background: var(--console-surface);
-        border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        height: 38px;
+        padding: 0 14px;
+        background: var(--win-bar);
+        border-bottom: 1px solid var(--win-border);
       }
 
-      .wb-dots {
+      .traffic {
         display: flex;
-        align-items: center;
         gap: 7px;
       }
 
-      .wb-dots span {
+      .traffic span {
         width: 10px;
         height: 10px;
         border-radius: 50%;
-        background: #46423b;
+        background: rgba(255, 255, 255, 0.16);
       }
 
-      .wb-dots span:first-child {
-        background: var(--signal);
-      }
-
-      .wb-title {
+      .win-title {
         font-family: var(--font-mono);
         font-size: 11px;
-        color: var(--console-muted);
-        letter-spacing: 0.05em;
+        color: var(--win-muted);
       }
 
-      .wb-skills {
+      .win-badge {
+        font-family: var(--font-mono);
+        font-size: 10.5px;
+        padding: 2px 8px;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.07);
+        color: #c9c7bf;
+      }
+
+      .hero-ide {
+        display: grid;
+        grid-template-columns: 225px 1fr 290px;
+        min-height: 430px;
+      }
+
+      .ide-side {
+        background: var(--win-side);
+        border-right: 1px solid var(--win-border);
+        padding: 14px 12px;
         display: flex;
-        flex-wrap: wrap;
-        gap: 6px;
-        padding: 12px 16px;
-        border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-        background: rgba(255, 255, 255, 0.02);
+        flex-direction: column;
+        gap: 16px;
       }
 
-      .skill-pill {
-        border: 1px solid rgba(255, 255, 255, 0.14);
-        background: transparent;
-        color: var(--console-muted);
-        padding: 5px 10px;
-        border-radius: 4px;
+      .ide-group-label {
         font-family: var(--font-mono);
-        font-size: 11px;
-        cursor: pointer;
-        transition: all 140ms ease;
-      }
-
-      .skill-pill:hover {
-        color: var(--console-ink);
-        border-color: rgba(255, 255, 255, 0.35);
-      }
-
-      .skill-pill.active {
-        background: var(--signal);
-        border-color: var(--signal);
-        color: #ffffff;
-        font-weight: 600;
-      }
-
-      .wb-screen {
-        padding: 18px 18px 20px;
-        font-family: var(--font-mono);
-        font-size: 12.5px;
-        line-height: 1.65;
-        min-height: 315px;
-      }
-
-      .wb-line {
+        font-size: 10px;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        color: var(--win-muted);
+        padding: 0 6px;
         margin-bottom: 6px;
       }
 
-      .wb-cmd {
+      .ide-skill-btn {
+        width: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        border: 0;
+        background: transparent;
+        color: #b7b5ae;
+        padding: 7px 8px;
+        border-radius: 6px;
+        font-family: var(--font-mono);
+        font-size: 12px;
+        text-align: left;
+        cursor: pointer;
+        transition: background 120ms ease, color 120ms ease;
+      }
+
+      .ide-skill-btn:hover {
+        background: rgba(255, 255, 255, 0.05);
+        color: var(--win-ink);
+      }
+
+      .ide-skill-btn.active {
+        background: rgba(255, 255, 255, 0.1);
         color: #ffffff;
       }
 
-      .wb-cmd .sig {
-        color: var(--signal);
-        font-weight: 600;
+      .ide-dot {
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.2);
       }
 
-      .wb-tool {
-        color: #e6b87c;
+      .ide-skill-btn.active .ide-dot {
+        background: var(--accent);
       }
 
-      .wb-ok {
-        color: #77d4a5;
-      }
-
-      .wb-muted {
-        color: var(--console-muted);
-      }
-
-      .wb-gate {
-        margin-top: 14px;
-        padding: 10px 12px;
-        border: 1px dashed rgba(232, 69, 30, 0.65);
-        background: rgba(232, 69, 30, 0.1);
-        border-radius: 5px;
-        color: #ffd7cc;
-        font-size: 12px;
-      }
-
-      /* Section Bands */
-      .band {
-        padding: 76px 0;
-        border-bottom: 1.5px solid var(--rule-strong);
-      }
-
-      .band-head {
-        display: grid;
-        grid-template-columns: 180px 1fr;
-        gap: 32px;
-        align-items: baseline;
-        margin-bottom: 42px;
-      }
-
-      .band-index {
+      .ide-meta {
+        margin-top: auto;
+        padding: 10px 8px 4px;
+        border-top: 1px solid var(--win-border);
         font-family: var(--font-mono);
-        font-size: 12px;
-        font-weight: 600;
-        text-transform: uppercase;
-        letter-spacing: 0.1em;
-        color: var(--signal);
-      }
-
-      .band-head h2 {
-        margin: 0;
-        font-size: clamp(30px, 3.6vw, 46px);
-        line-height: 1.08;
-        letter-spacing: -0.03em;
-        font-weight: 800;
-      }
-
-      .band-head p {
-        margin: 14px 0 0;
-        font-size: 17px;
-        color: var(--ink-2);
-        max-width: 660px;
-      }
-
-      /* 01 Architecture Diagram */
-      .arch-flow {
+        font-size: 11px;
+        color: var(--win-muted);
         display: grid;
-        grid-template-columns: repeat(3, 1fr);
-        gap: 20px;
+        gap: 4px;
       }
 
-      .arch-card {
-        background: var(--surface);
-        border: 1.5px solid var(--rule-strong);
-        border-radius: 6px;
-        padding: 24px;
-        position: relative;
-      }
-
-      .arch-tag {
-        display: inline-block;
-        font-family: var(--font-mono);
-        font-size: 10px;
-        font-weight: 600;
-        letter-spacing: 0.1em;
-        text-transform: uppercase;
-        padding: 3px 8px;
-        border-radius: 3px;
-        background: var(--surface-2);
-        color: var(--ink-2);
-        margin-bottom: 14px;
-      }
-
-      .arch-tag.signal {
-        background: var(--signal-soft);
-        color: var(--signal);
-      }
-
-      .arch-tag.pine {
-        background: var(--pine-soft);
-        color: var(--pine);
-      }
-
-      .arch-card h3 {
-        margin: 0 0 10px;
-        font-size: 20px;
-        letter-spacing: -0.02em;
-      }
-
-      .arch-card p {
-        margin: 0 0 16px;
-        font-size: 14.5px;
-        color: var(--ink-2);
-      }
-
-      .arch-code {
-        font-family: var(--font-mono);
-        font-size: 12px;
-        background: var(--bg);
-        border: 1px solid var(--rule);
-        padding: 10px 12px;
-        border-radius: 4px;
-        color: var(--ink);
-      }
-
-      /* 02 Interactive Model Switchboard */
-      .switchboard {
-        display: grid;
-        grid-template-columns: 0.95fr 1.05fr;
-        gap: 24px;
-        align-items: stretch;
-      }
-
-      .provider-list {
+      .ide-main {
+        padding: 20px 22px;
         display: flex;
         flex-direction: column;
+        gap: 12px;
+        font-size: 13px;
+      }
+
+      .chat-user {
+        align-self: flex-end;
+        background: #242420;
+        border: 1px solid var(--win-border);
+        border-radius: 9px;
+        padding: 9px 13px;
+        max-width: 86%;
+        color: #f3f2ed;
+      }
+
+      .tool-row {
+        font-family: var(--font-mono);
+        font-size: 11.5px;
+        color: #a9a79f;
+        padding: 5px 10px;
+        background: rgba(255, 255, 255, 0.03);
+        border-left: 2px solid var(--accent);
+        border-radius: 0 5px 5px 0;
+        width: fit-content;
+        max-width: 100%;
+      }
+
+      .chat-reply {
+        color: #d6d4cd;
+        line-height: 1.6;
+      }
+
+      .chat-reply strong {
+        color: #ffffff;
+        font-weight: 500;
+      }
+
+      .chat-reply code {
+        font-family: var(--font-mono);
+        font-size: 11.5px;
+        color: #f6b28f;
+        background: rgba(245, 78, 0, 0.12);
+        padding: 1px 5px;
+        border-radius: 4px;
+      }
+
+      .ide-right {
+        background: #171715;
+        border-left: 1px solid var(--win-border);
+        padding: 16px;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        font-family: var(--font-mono);
+        font-size: 11.5px;
+      }
+
+      .pane-card {
+        background: #1e1e1b;
+        border: 1px solid var(--win-border);
+        border-radius: 7px;
+        padding: 11px 12px;
+      }
+
+      .pane-card-title {
+        font-size: 10px;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        color: var(--win-muted);
+        margin-bottom: 7px;
+      }
+
+      .pane-card-body {
+        color: #d7d5ce;
+        line-height: 1.55;
+      }
+
+      .gate-box {
+        margin-top: auto;
+        border: 1px solid rgba(245, 78, 0, 0.45);
+        background: rgba(245, 78, 0, 0.08);
+        border-radius: 7px;
+        padding: 11px 12px;
+      }
+
+      .gate-box-label {
+        color: #ff9c6e;
+        font-size: 10px;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        margin-bottom: 5px;
+      }
+
+      .gate-box p {
+        margin: 0;
+        font-family: var(--font-sans);
+        font-size: 12px;
+        color: #dfddd6;
+      }
+
+      /* Ecosystem strip */
+      .trust {
+        padding: 36px 0 64px;
+        text-align: center;
+      }
+
+      .trust-label {
+        font-size: 13px;
+        color: var(--ink-2);
+        margin: 0 0 18px;
+      }
+
+      .logo-strip {
+        display: grid;
+        grid-template-columns: repeat(6, 1fr);
         gap: 10px;
       }
 
-      .provider-btn {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        padding: 15px 18px;
-        background: var(--surface);
-        border: 1.5px solid var(--rule);
-        border-radius: 6px;
-        text-align: left;
-        cursor: pointer;
-        transition: all 140ms ease;
+      .logo-tile {
+        height: 62px;
+        border-radius: 8px;
+        background: var(--card);
+        border: 1px solid var(--border);
+        display: grid;
+        place-items: center;
+        font-size: 14px;
+        font-weight: 600;
+        letter-spacing: -0.02em;
+        color: #363531;
       }
 
-      .provider-btn:hover {
-        border-color: var(--ink);
-      }
-
-      .provider-btn.active {
-        border-color: var(--rule-strong);
-        box-shadow: 4px 4px 0 var(--signal);
-        background: #ffffff;
-      }
-
-      .provider-name {
-        font-weight: 700;
-        font-size: 15px;
-      }
-
-      .provider-sub {
-        display: block;
-        font-size: 12.5px;
-        color: var(--ink-3);
-        margin-top: 2px;
-      }
-
-      .provider-transport {
-        font-family: var(--font-mono);
-        font-size: 11px;
-        padding: 4px 8px;
-        border-radius: 3px;
-        background: var(--surface-2);
-        color: var(--ink-2);
-      }
-
-      .provider-detail {
-        background: var(--surface);
-        border: 1.5px solid var(--rule-strong);
-        border-radius: 6px;
-        padding: 28px;
+      /* Feature Showcase Panels (Cursor's Signature 2-Col Sections) */
+      .feature-stack {
         display: flex;
         flex-direction: column;
-        justify-content: space-between;
         gap: 20px;
       }
 
-      .provider-detail h3 {
-        margin: 0 0 8px;
-        font-size: 24px;
-        letter-spacing: -0.02em;
-      }
-
-      .provider-detail p {
-        margin: 0;
-        color: var(--ink-2);
-        font-size: 15px;
-      }
-
-      .detail-snippet {
-        background: var(--console-bg);
-        color: var(--console-ink);
-        padding: 16px;
-        border-radius: 5px;
-        font-family: var(--font-mono);
-        font-size: 12.5px;
-        line-height: 1.7;
-        overflow-x: auto;
-      }
-
-      .detail-footer {
-        display: flex;
+      .feature-panel {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        padding: 26px;
+        display: grid;
+        grid-template-columns: 0.72fr 1.28fr;
+        gap: 32px;
         align-items: center;
-        justify-content: space-between;
-        gap: 12px;
-        flex-wrap: wrap;
-        padding-top: 14px;
-        border-top: 1px solid var(--rule);
-        font-family: var(--font-mono);
-        font-size: 12px;
-        color: var(--ink-2);
       }
 
-      /* 03 CLI + Desktop Surface Split */
-      .surfaces {
-        display: grid;
-        grid-template-columns: 1fr 1fr;
-        gap: 24px;
+      .feature-panel.reverse {
+        grid-template-columns: 1.28fr 0.72fr;
       }
 
-      .surface-card {
-        background: var(--surface);
-        border: 1.5px solid var(--rule-strong);
-        border-radius: 6px;
-        padding: 28px;
-        display: flex;
-        flex-direction: column;
-        gap: 16px;
+      .feature-panel.reverse .feature-copy {
+        order: 2;
       }
 
-      .surface-card.dark-card {
-        background: var(--console-bg);
-        color: var(--console-ink);
+      .feature-copy {
+        padding: 14px 12px;
       }
 
-      .surface-card.dark-card p,
-      .surface-card.dark-card li {
-        color: var(--console-muted);
-      }
-
-      .surface-card h3 {
+      .feature-copy h2 {
         margin: 0;
-        font-size: 24px;
+        font-size: 22px;
+        line-height: 1.32;
+        font-weight: 500;
         letter-spacing: -0.02em;
-      }
-
-      .surface-card ul {
-        margin: 0;
-        padding-left: 18px;
-        display: grid;
-        gap: 8px;
-        font-size: 14.5px;
-        color: var(--ink-2);
-      }
-
-      .surface-cmd {
-        margin-top: auto;
-        font-family: var(--font-mono);
-        font-size: 12px;
-        padding: 10px 12px;
-        border-radius: 4px;
-        border: 1px solid var(--rule);
-        background: var(--bg);
         color: var(--ink);
       }
 
-      .surface-card.dark-card .surface-cmd {
-        background: var(--console-surface);
-        border-color: rgba(255, 255, 255, 0.12);
-        color: var(--console-ink);
+      .feature-copy p {
+        margin: 10px 0 20px;
+        font-size: 16px;
+        line-height: 1.5;
+        color: var(--ink-2);
       }
 
-      /* 04 Policy Ledger */
-      .ledger {
-        display: grid;
-        grid-template-columns: 1fr 1fr;
-        border: 1.5px solid var(--rule-strong);
-        border-radius: 6px;
+      .accent-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        font-size: 14px;
+        font-weight: 500;
+        color: var(--accent);
+      }
+
+      .accent-link:hover {
+        text-decoration: underline;
+        text-underline-offset: 4px;
+      }
+
+      .feature-visual {
+        border-radius: 8px;
+        padding: 34px;
+        position: relative;
         overflow: hidden;
-        background: var(--surface);
       }
 
-      .ledger-col {
-        padding: 28px;
+      /* Interactive Model Picker inside Feature 2 */
+      .model-picker {
+        display: grid;
+        grid-template-columns: 220px 1fr;
+        min-height: 290px;
       }
 
-      .ledger-col:first-child {
-        border-right: 1.5px solid var(--rule-strong);
+      .picker-list {
+        background: var(--win-side);
+        border-right: 1px solid var(--win-border);
+        padding: 10px;
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
       }
 
-      .ledger-title {
+      .picker-item {
+        border: 0;
+        background: transparent;
+        color: #b4b2ab;
+        padding: 8px 10px;
+        border-radius: 6px;
+        text-align: left;
+        font-size: 12.5px;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+
+      .picker-item:hover {
+        background: rgba(255, 255, 255, 0.05);
+        color: #fff;
+      }
+
+      .picker-item.active {
+        background: rgba(255, 255, 255, 0.11);
+        color: #fff;
+        font-weight: 500;
+      }
+
+      .picker-item span {
         font-family: var(--font-mono);
-        font-size: 12px;
-        font-weight: 600;
-        text-transform: uppercase;
-        letter-spacing: 0.08em;
-        margin: 0 0 18px;
+        font-size: 10px;
+        color: var(--win-muted);
+      }
+
+      .picker-detail {
+        padding: 18px 20px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        gap: 14px;
+      }
+
+      .picker-detail h3 {
+        margin: 0 0 6px;
+        font-size: 15px;
+        font-weight: 500;
+      }
+
+      .picker-detail p {
+        margin: 0;
+        font-size: 12.5px;
+        color: var(--win-muted);
+        line-height: 1.55;
+      }
+
+      .win-code {
+        background: #0d0d0c;
+        border: 1px solid var(--win-border);
+        border-radius: 6px;
+        padding: 12px 14px;
+        font-family: var(--font-mono);
+        font-size: 11.5px;
+        color: #e4e2da;
+        line-height: 1.65;
+        overflow-x: auto;
+      }
+
+      .win-btn-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        font-family: var(--font-mono);
+        font-size: 11px;
+        color: var(--win-muted);
+      }
+
+      .win-copy {
+        border: 1px solid rgba(255, 255, 255, 0.16);
+        background: rgba(255, 255, 255, 0.06);
+        color: #ffffff;
+        padding: 5px 11px;
+        border-radius: 999px;
+        font-size: 11.5px;
+        cursor: pointer;
+      }
+
+      .win-copy:hover {
+        background: rgba(255, 255, 255, 0.14);
+      }
+
+      /* Approval Interactive Card inside Feature 3 */
+      .approval-demo {
+        padding: 18px 20px;
+        display: grid;
+        gap: 12px;
+      }
+
+      .approval-card {
+        background: #1c1b18;
+        border: 1px solid rgba(245, 78, 0, 0.45);
+        border-radius: 8px;
+        padding: 14px;
+      }
+
+      .approval-card pre {
+        margin: 8px 0 12px;
+        font-family: var(--font-mono);
+        font-size: 11.5px;
+        color: #c7c4bc;
+        white-space: pre-wrap;
+      }
+
+      .approval-btns {
         display: flex;
         align-items: center;
         gap: 8px;
       }
 
-      .ledger-title.ok { color: var(--pine); }
-      .ledger-title.gate { color: var(--signal); }
-
-      .ledger-rows {
-        list-style: none;
-        margin: 0;
-        padding: 0;
-        display: grid;
-        gap: 12px;
-      }
-
-      .ledger-rows li {
-        display: flex;
-        justify-content: space-between;
-        gap: 16px;
-        padding-bottom: 12px;
-        border-bottom: 1px solid var(--rule);
-        font-size: 14.5px;
-      }
-
-      .ledger-rows li:last-child {
-        border-bottom: 0;
-        padding-bottom: 0;
-      }
-
-      .ledger-rows code {
-        font-family: var(--font-mono);
+      .btn-approve {
+        background: #f7f7f4;
+        color: #141413;
+        border: 0;
+        border-radius: 999px;
+        padding: 5px 14px;
         font-size: 12px;
+        font-weight: 500;
+        cursor: pointer;
+      }
+
+      .btn-deny {
+        background: transparent;
+        color: #ff9c8a;
+        border: 1px solid rgba(255, 156, 138, 0.35);
+        border-radius: 999px;
+        padding: 5px 14px;
+        font-size: 12px;
+        cursor: pointer;
+      }
+
+      .approval-status {
+        font-family: var(--font-mono);
+        font-size: 11px;
+        color: var(--win-muted);
+        margin-left: auto;
+      }
+
+      /* 3-Column Capability Grid */
+      .section-block {
+        padding: 76px 0 20px;
+      }
+
+      .section-title {
+        margin: 0 0 22px;
+        font-size: 24px;
+        font-weight: 400;
+        letter-spacing: -0.025em;
+      }
+
+      .tri-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 16px;
+      }
+
+      .tri-card {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        padding: 22px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        gap: 18px;
+      }
+
+      .tri-card h3 {
+        margin: 0 0 6px;
+        font-size: 16px;
+        font-weight: 500;
+        letter-spacing: -0.015em;
+      }
+
+      .tri-card p {
+        margin: 0;
+        font-size: 14px;
         color: var(--ink-2);
-        white-space: nowrap;
+        line-height: 1.5;
+      }
+
+      .mini-surface {
+        background: var(--bg);
+        border: 1px solid var(--border);
+        border-radius: 7px;
+        padding: 13px 14px;
+        font-family: var(--font-mono);
+        font-size: 11.5px;
+        color: var(--ink-2);
+        line-height: 1.65;
+      }
+
+      .mini-surface strong {
+        color: var(--ink);
+        font-weight: 600;
+      }
+
+      .mini-surface .ok { color: #196945; }
+      .mini-surface .warn { color: var(--accent); }
+
+      /* Bottom CTA */
+      .bottom-cta {
+        padding: 110px 0 96px;
+        text-align: center;
+      }
+
+      .bottom-cta h2 {
+        margin: 0 0 22px;
+        font-size: clamp(36px, 4.8vw, 56px);
+        font-weight: 400;
+        letter-spacing: -0.035em;
+        line-height: 1.08;
+      }
+
+      .bottom-cta-row {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+        justify-content: center;
       }
 
       /* Footer */
       .footer {
-        padding: 40px 0 54px;
+        background: var(--card);
+        border-top: 1px solid var(--border);
+        padding: 54px 0 38px;
       }
 
-      .footer-inner {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 20px;
-        flex-wrap: wrap;
-        font-family: var(--font-mono);
-        font-size: 12px;
+      .footer-grid {
+        display: grid;
+        grid-template-columns: 1.4fr repeat(3, 1fr);
+        gap: 32px;
+        padding-bottom: 42px;
+      }
+
+      .footer-col h4 {
+        margin: 0 0 12px;
+        font-size: 13px;
+        font-weight: 500;
         color: var(--ink-2);
       }
 
-      .footer-links {
+      .footer-col ul {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        display: grid;
+        gap: 8px;
+        font-size: 13.5px;
+        color: var(--ink);
+      }
+
+      .footer-col a:hover {
+        color: var(--accent);
+      }
+
+      .footer-bottom {
         display: flex;
         align-items: center;
-        gap: 20px;
+        justify-content: space-between;
+        gap: 16px;
+        flex-wrap: wrap;
+        padding-top: 22px;
+        border-top: 1px solid var(--border);
+        font-size: 12.5px;
+        color: var(--ink-3);
       }
 
-      .footer-links a:hover {
-        color: var(--signal);
+      /* Email-gated Download Modal */
+      .modal-backdrop {
+        position: fixed;
+        inset: 0;
+        z-index: 80;
+        background: rgba(20, 20, 18, 0.56);
+        backdrop-filter: blur(8px);
+        display: none;
+        place-items: center;
+        padding: 20px;
       }
 
-      @media (max-width: 980px) {
-        .hero-grid,
-        .switchboard,
-        .surfaces,
-        .ledger,
-        .arch-flow,
-        .band-head {
+      .modal-backdrop.open {
+        display: grid;
+      }
+
+      .modal {
+        width: min(440px, 100%);
+        background: var(--bg);
+        border: 1px solid var(--border-strong);
+        border-radius: 14px;
+        padding: 26px;
+        box-shadow: 0 28px 70px rgba(15, 15, 12, 0.34);
+        position: relative;
+      }
+
+      .modal-close {
+        position: absolute;
+        top: 16px;
+        right: 16px;
+        width: 28px;
+        height: 28px;
+        border-radius: 999px;
+        border: 1px solid var(--border);
+        background: var(--card);
+        color: var(--ink-2);
+        cursor: pointer;
+        display: grid;
+        place-items: center;
+      }
+
+      .modal-close:hover {
+        color: var(--ink);
+        border-color: var(--border-strong);
+      }
+
+      .modal-eyebrow {
+        font-family: var(--font-mono);
+        font-size: 11px;
+        color: var(--accent);
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        margin: 0 0 8px;
+      }
+
+      .modal h3 {
+        margin: 0 0 8px;
+        font-size: 21px;
+        font-weight: 500;
+        letter-spacing: -0.025em;
+      }
+
+      .modal-sub {
+        margin: 0 0 18px;
+        font-size: 13.5px;
+        color: var(--ink-2);
+        line-height: 1.5;
+      }
+
+      .modal-form {
+        display: grid;
+        gap: 10px;
+      }
+
+      .modal-input {
+        height: 42px;
+        padding: 0 14px;
+        border-radius: 9px;
+        border: 1px solid var(--border-strong);
+        background: #ffffff;
+        color: var(--ink);
+        font-size: 14px;
+        outline: none;
+      }
+
+      .modal-input:focus {
+        border-color: var(--ink);
+      }
+
+      .modal-submit {
+        height: 42px;
+        border-radius: 999px;
+        border: 0;
+        background: var(--ink);
+        color: var(--bg);
+        font-size: 14px;
+        font-weight: 500;
+        cursor: pointer;
+      }
+
+      .modal-submit:hover {
+        opacity: 0.88;
+      }
+
+      .modal-note {
+        margin: 8px 0 0;
+        font-size: 12px;
+        color: var(--ink-3);
+      }
+
+      .modal-error {
+        font-size: 12.5px;
+        color: var(--accent);
+        min-height: 18px;
+      }
+
+      .download-ready {
+        display: none;
+        gap: 12px;
+      }
+
+      .download-ready.visible {
+        display: grid;
+      }
+
+      .download-option {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 12px 14px;
+        border-radius: 9px;
+        border: 1px solid var(--border-strong);
+        background: var(--card);
+        font-size: 13.5px;
+        font-weight: 500;
+      }
+
+      .download-option span {
+        font-family: var(--font-mono);
+        font-size: 11px;
+        color: var(--ink-2);
+      }
+
+      .download-option.disabled {
+        opacity: 0.72;
+        cursor: default;
+      }
+
+      @media (max-width: 1020px) {
+        .hero-ide,
+        .feature-panel,
+        .feature-panel.reverse,
+        .tri-grid,
+        .model-picker,
+        .footer-grid {
           grid-template-columns: 1fr;
         }
 
-        .ledger-col:first-child {
+        .feature-panel.reverse .feature-copy {
+          order: 0;
+        }
+
+        .ide-right {
+          border-left: 0;
+          border-top: 1px solid var(--win-border);
+        }
+
+        .ide-side,
+        .picker-list {
           border-right: 0;
-          border-bottom: 1.5px solid var(--rule-strong);
+          border-bottom: 1px solid var(--win-border);
+        }
+
+        .logo-strip {
+          grid-template-columns: repeat(3, 1fr);
+        }
+
+        .stage,
+        .feature-visual {
+          padding: 20px;
+        }
+      }
+
+      @media (max-width: 680px) {
+        .container {
+          width: calc(100% - 28px);
+        }
+
+        .header-inner {
+          grid-template-columns: 1fr auto;
         }
 
         .nav {
           display: none;
         }
-      }
 
-      @media (max-width: 600px) {
-        .wrap {
-          width: calc(100% - 28px);
+        .logo-strip {
+          grid-template-columns: repeat(2, 1fr);
         }
 
         .hero {
-          padding: 40px 0 52px;
-        }
-
-        .hero-specs {
-          grid-template-columns: 1fr;
-        }
-
-        .rev-badge {
-          display: none;
+          padding-top: 44px;
         }
       }
     </style>
   </head>
   <body>
-    <header class="topbar">
-      <div class="wrap topbar-inner">
-        <a class="mark" href="#top">
-          <span class="mark-chip" aria-hidden="true">W</span>
-          WZD.SH
+    <header class="header">
+      <div class="container header-inner">
+        <a class="logo" href="#top">
+          <span class="logo-mark" aria-hidden="true">W</span>
+          WZD
         </a>
-        <nav class="nav" aria-label="Primary navigation">
-          <a href="#architecture">Architecture</a>
+        <nav class="nav" aria-label="Main navigation">
+          <a href="#skills">Skills</a>
           <a href="#models">Models</a>
-          <a href="#surfaces">CLI + Desktop</a>
-          <a href="#guardrails">Guardrails</a>
+          <a href="#desktop">Desktop</a>
+          <a href="#capabilities">Capabilities</a>
         </nav>
-        <div class="top-meta">
-          <span class="rev-badge">REV 0.3.0</span>
-          <a class="repo-btn" href="https://github.com/wzdlabs/wzdsh">GitHub ↗</a>
+        <div class="header-actions">
+          <a class="pill-ghost" href="https://github.com/wzdlabs/wzdsh">GitHub</a>
+          <button class="pill-dark" type="button" data-open-download>Download</button>
         </div>
       </div>
     </header>
 
     <main id="top">
       <section class="hero">
-        <div class="wrap hero-grid">
-          <div>
-            <p class="eyebrow"><span class="eyebrow-dot" aria-hidden="true"></span>Terminal + Desktop Agent Runtime</p>
-            <h1>
-              Skills in one repo.<br>
-              <em>Execution</em> on your machine.
-            </h1>
-            <p class="hero-lead">
-              <strong>wzdsh</strong> connects your independent <code>wzdlabs/wzd-skills</code> playbooks to any official AI model API, reads client workspaces and brand assets with vision, plugs into MCP tools, and gates every live action behind human signoff.
+        <div class="container">
+          <div class="hero-copy">
+            <h1>Built to run your skills cleanly, WZD is the fastest way to work with agents across terminal and desktop.</h1>
+            <div class="hero-actions">
+              <button class="cta-primary" type="button" data-open-download>
+                <span>Download for macOS</span>
+                <span aria-hidden="true">↓</span>
+              </button>
+              <button class="cta-secondary" type="button" data-copy="wzdsh skills sync && wzdsh run">
+                <span>Copy CLI</span>
+                <span style="font-family:var(--font-mono);font-size:12px;opacity:.75;">wzdsh run</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="stage stage-hero">
+            <div class="app-window" role="region" aria-label="Interactive WZD workbench preview">
+              <div class="win-bar">
+                <div class="traffic" aria-hidden="true"><span></span><span></span><span></span></div>
+                <span class="win-title" id="heroWinTitle">WZD Desktop — wzd-scan</span>
+                <span class="win-badge" id="heroWinBadge">openrouter · claude-sonnet-4.5</span>
+              </div>
+              <div class="hero-ide">
+                <aside class="ide-side">
+                  <div>
+                    <div class="ide-group-label">wzd-skills</div>
+                    <button class="ide-skill-btn active" type="button" data-demo="scan">
+                      <span>wzd-scan</span><span class="ide-dot"></span>
+                    </button>
+                    <button class="ide-skill-btn" type="button" data-demo="meta">
+                      <span>wzd-meta-ads</span><span class="ide-dot"></span>
+                    </button>
+                    <button class="ide-skill-btn" type="button" data-demo="email">
+                      <span>wzd-email-audit</span><span class="ide-dot"></span>
+                    </button>
+                    <button class="ide-skill-btn" type="button" data-demo="browser">
+                      <span>browser + mcp</span><span class="ide-dot"></span>
+                    </button>
+                  </div>
+                  <div class="ide-meta">
+                    <span>workspace: ~/Clients/Brand</span>
+                    <span>assets: ~/Drive/Brand (ro)</span>
+                    <span>skills: wzdlabs/wzd-skills</span>
+                  </div>
+                </aside>
+
+                <div class="ide-main" id="heroIdeMain"></div>
+
+                <aside class="ide-right" id="heroIdeRight"></aside>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="trust">
+        <div class="container">
+          <p class="trust-label">Runs on official developer APIs and open protocols</p>
+          <div class="logo-strip">
+            <div class="logo-tile">OpenRouter</div>
+            <div class="logo-tile">Google Gemini</div>
+            <div class="logo-tile">Anthropic</div>
+            <div class="logo-tile">OpenAI</div>
+            <div class="logo-tile">MCP Plugins</div>
+            <div class="logo-tile">Local Ollama</div>
+          </div>
+        </div>
+      </section>
+
+      <section class="container feature-stack">
+        <article class="feature-panel" id="skills">
+          <div class="feature-copy">
+            <h2>Skills live in their own repository</h2>
+            <p>
+              Keep your playbooks decoupled in <code>wzdlabs/wzd-skills</code>. Pull updates with one command or link a local checkout — client outputs stay strictly inside each client workspace.
             </p>
+            <a class="accent-link" href="#capabilities">See workspace boundaries →</a>
+          </div>
+          <div class="feature-visual stage-warm">
+            <div class="app-window">
+              <div class="win-bar">
+                <div class="traffic" aria-hidden="true"><span></span><span></span><span></span></div>
+                <span class="win-title">wzdsh skills</span>
+                <span class="win-badge">read-only repo</span>
+              </div>
+              <div class="approval-demo">
+                <div class="win-code">$ wzdsh skills sync
+updated wzdlabs/wzd-skills [main] · 4 skills ready
 
-            <div class="cmd-box">
-              <div class="cmd-tabs" role="tablist" aria-label="Quickstart commands">
-                <button class="cmd-tab active" type="button" data-cmd-tab="sync">1. Sync Skills</button>
-                <button class="cmd-tab" type="button" data-cmd-tab="run">2. Run CLI</button>
-                <button class="cmd-tab" type="button" data-cmd-tab="desktop">3. Desktop App</button>
-              </div>
-              <div class="cmd-body">
-                <span class="cmd-code" id="heroCmdText"><span class="prompt">$</span>wzdsh skills sync &amp;&amp; wzdsh skills list</span>
-                <button class="copy-btn" id="heroCopyBtn" type="button">Copy</button>
-              </div>
-            </div>
+$ wzdsh skills list
+● wzd-email-audit
+● wzd-email-build
+● wzd-meta-ads · 6 refs
+● wzd-scan
 
-            <div class="hero-specs">
-              <div class="spec-tile">
-                <span class="spec-val">~830 KB</span>
-                <span class="spec-lbl">Bundled Bun CLI</span>
-              </div>
-              <div class="spec-tile">
-                <span class="spec-val">5 APIs</span>
-                <span class="spec-lbl">Official model transports</span>
-              </div>
-              <div class="spec-tile">
-                <span class="spec-val">MCP + Vision</span>
-                <span class="spec-lbl">Connectors &amp; image tools</span>
+$ wzdsh run wzd-meta-ads --assets "~/Drive/Brand/Assets"</div>
               </div>
             </div>
           </div>
+        </article>
 
-          <aside class="workbench" aria-label="Interactive WZD skill run preview">
-            <div class="wb-head">
-              <div class="wb-dots" aria-hidden="true"><span></span><span></span><span></span></div>
-              <span class="wb-title" id="wbTitle">wzdsh · interactive session</span>
+        <article class="feature-panel reverse" id="models">
+          <div class="feature-copy">
+            <h2>Switch any official AI model in seconds</h2>
+            <p>
+              Store keys safely in macOS Keychain or environment variables. Choose OpenRouter, Google Gemini, Anthropic, OpenAI, or a local endpoint — and swap models per run or live mid-session.
+            </p>
+            <a class="accent-link" href="#top" data-copy="wzdsh models add">Copy setup command →</a>
+          </div>
+          <div class="feature-visual stage-slate">
+            <div class="app-window">
+              <div class="win-bar">
+                <div class="traffic" aria-hidden="true"><span></span><span></span><span></span></div>
+                <span class="win-title">Model Profiles (~/.wzd/models.json)</span>
+                <span class="win-badge">keychain</span>
+              </div>
+              <div class="model-picker">
+                <div class="picker-list" role="tablist" aria-label="Select a model provider">
+                  <button class="picker-item active" type="button" data-provider="openrouter">OpenRouter <span>433+</span></button>
+                  <button class="picker-item" type="button" data-provider="gemini">Google Gemini <span>v1beta</span></button>
+                  <button class="picker-item" type="button" data-provider="anthropic">Anthropic <span>messages</span></button>
+                  <button class="picker-item" type="button" data-provider="openai">OpenAI <span>responses</span></button>
+                  <button class="picker-item" type="button" data-provider="custom">Local / Custom <span>ollama</span></button>
+                </div>
+                <div class="picker-detail">
+                  <div>
+                    <h3 id="modelTitle">OpenRouter</h3>
+                    <p id="modelDesc">Connect Claude, GPT, Gemini, and DeepSeek behind one Keychain-stored API key.</p>
+                  </div>
+                  <pre class="win-code" id="modelCode"></pre>
+                  <div class="win-btn-row">
+                    <span id="modelAuth">Keychain · OPENROUTER_API_KEY</span>
+                    <button class="win-copy" type="button" id="modelCopyBtn">Copy</button>
+                  </div>
+                </div>
+              </div>
             </div>
-            <div class="wb-skills" role="tablist" aria-label="Preview a skill">
-              <button class="skill-pill active" type="button" data-skill="scan">wzd-scan</button>
-              <button class="skill-pill" type="button" data-skill="meta">wzd-meta-ads</button>
-              <button class="skill-pill" type="button" data-skill="email">wzd-email-audit</button>
-              <button class="skill-pill" type="button" data-skill="desktop">desktop + browser</button>
+          </div>
+        </article>
+
+        <article class="feature-panel" id="desktop">
+          <div class="feature-copy">
+            <h2>Desktop workbench with embedded browser and approval gates</h2>
+            <p>
+              WZD Desktop shares the exact same engine as the CLI, adding native macOS folder and image pickers, a persistent side-by-side browser pane, MCP connectors, and interactive Approve / Deny cards.
+            </p>
+            <a class="accent-link" href="#desktop" data-open-download>Download WZD Desktop →</a>
+          </div>
+          <div class="feature-visual stage-forest">
+            <div class="app-window">
+              <div class="win-bar">
+                <div class="traffic" aria-hidden="true"><span></span><span></span><span></span></div>
+                <span class="win-title">WZD Desktop — Guarded Action</span>
+                <span class="win-badge">approval policy</span>
+              </div>
+              <div class="approval-demo">
+                <div class="tool-row">▸ inspect_image assets:hero-creative.png</div>
+                <div class="tool-row">▸ browser_read_page embedded browser pane</div>
+                <div class="approval-card">
+                  <div class="gate-box-label">Approval required · mcp_notion_create_page</div>
+                  <pre>connector: Notion (enabled)
+action: Create draft flow map under Client Workspace
+scope: Local draft only · zero live Klaviyo mutation</pre>
+                  <div class="approval-btns">
+                    <button class="btn-approve" type="button" id="demoApprove">Approve</button>
+                    <button class="btn-deny" type="button" id="demoDeny">Deny</button>
+                    <span class="approval-status" id="demoGateStatus">awaiting signoff</span>
+                  </div>
+                </div>
+              </div>
             </div>
-            <div class="wb-screen" id="wbScreen"></div>
-          </aside>
-        </div>
+          </div>
+        </article>
       </section>
 
-      <section class="band" id="architecture">
-        <div class="wrap">
-          <div class="band-head">
-            <span class="band-index">01 / Architecture</span>
-            <div>
-              <h2>Decoupled by design. Never mix playbooks with client files.</h2>
-              <p>
-                Your skills stay in their own independent repository. <code>wzdsh</code> pulls them read-only, reads client photos and briefs from mounted folders, and writes drafts strictly into the active client workspace.
-              </p>
-            </div>
-          </div>
-
-          <div class="arch-flow">
-            <article class="arch-card">
-              <span class="arch-tag signal">Independent Repo</span>
-              <h3>wzdlabs/wzd-skills</h3>
-              <p>Keep every <code>SKILL.md</code> and <code>references/</code> file versioned separately. Sync on demand or link a local checkout without rebuilding the CLI.</p>
-              <div class="arch-code">wzdsh skills sync<br>wzdsh skills link ./wzd-skills</div>
-            </article>
-
-            <article class="arch-card">
-              <span class="arch-tag">Read-Only Mount</span>
-              <h3>Brand Assets &amp; Vision</h3>
-              <p>Mount a Google Drive for Desktop folder or local creatives folder with <code>--assets</code>. The agent inspects images via <code>inspect_image</code> but can never modify originals.</p>
-              <div class="arch-code">wzdsh run wzd-meta-ads \<br>&nbsp;&nbsp;--assets "~/Drive/Brand/Assets"</div>
-            </article>
-
-            <article class="arch-card">
-              <span class="arch-tag pine">Isolated Output</span>
-              <h3>Client Workspace</h3>
-              <p>Drafts, market maps, audit reports, and campaign briefs write only to the chosen client folder. Writes into <code>wzd-skills</code> or <code>--assets</code> are hard-blocked.</p>
-              <div class="arch-code">write_file → ./brief.md ✓<br>write_file → wzd-skills/ ✗ blocked</div>
-            </article>
-          </div>
-        </div>
-      </section>
-
-      <section class="band" id="models">
-        <div class="wrap">
-          <div class="band-head">
-            <span class="band-index">02 / Model APIs</span>
-            <div>
-              <h2>Official developer APIs. Switch models per run or mid-session.</h2>
-              <p>
-                Every API key lives in macOS Keychain or an environment variable — never inside workspace files or config JSON. Test live endpoints and list available model IDs before spending a single token.
-              </p>
-            </div>
-          </div>
-
-          <div class="switchboard">
-            <div class="provider-list" role="tablist" aria-label="AI model providers">
-              <button class="provider-btn active" type="button" data-provider="openrouter">
-                <div>
-                  <span class="provider-name">OpenRouter</span>
-                  <span class="provider-sub">Claude, GPT, Gemini, DeepSeek via one key</span>
-                </div>
-                <span class="provider-transport">openai-compat</span>
-              </button>
-              <button class="provider-btn" type="button" data-provider="gemini">
-                <div>
-                  <span class="provider-name">Google Gemini API</span>
-                  <span class="provider-sub">Native generateContent, tools, vision, thought signatures</span>
-                </div>
-                <span class="provider-transport">gemini</span>
-              </button>
-              <button class="provider-btn" type="button" data-provider="anthropic">
-                <div>
-                  <span class="provider-name">Anthropic API</span>
-                  <span class="provider-sub">Native Messages API with tool_use &amp; vision blocks</span>
-                </div>
-                <span class="provider-transport">anthropic</span>
-              </button>
-              <button class="provider-btn" type="button" data-provider="openai">
-                <div>
-                  <span class="provider-name">OpenAI API</span>
-                  <span class="provider-sub">Responses &amp; Chat Completions APIs with store: false</span>
-                </div>
-                <span class="provider-transport">responses</span>
-              </button>
-              <button class="provider-btn" type="button" data-provider="custom">
-                <div>
-                  <span class="provider-name">Custom / Local Endpoint</span>
-                  <span class="provider-sub">Ollama, LM Studio, vLLM, or private gateways</span>
-                </div>
-                <span class="provider-transport">local / byok</span>
-              </button>
-            </div>
-
-            <div class="provider-detail">
+      <section class="section-block" id="capabilities">
+        <div class="container">
+          <h2 class="section-title">Stay in control of every workflow</h2>
+          <div class="tri-grid">
+            <article class="tri-card">
               <div>
-                <span class="arch-tag signal" id="provTag">OPENROUTER</span>
-                <h3 id="provTitle">One key, hundreds of models</h3>
-                <p id="provDesc">Connect OpenRouter with macOS Keychain storage and switch slugs anytime without editing config files.</p>
+                <h3>Multimodal asset inspection</h3>
+                <p>Mount a Google Drive for Desktop folder read-only with <code>--assets</code> and let Gemini, Claude, or GPT visually inspect product photos and ad creatives.</p>
               </div>
-              <pre class="detail-snippet" id="provSnippet"></pre>
-              <div class="detail-footer">
-                <span id="provAuth">Auth: macOS Keychain or OPENROUTER_API_KEY</span>
-                <button class="copy-btn" id="provCopyBtn" type="button">Copy command</button>
+              <div class="mini-surface">
+                <strong>inspect_image</strong><br>
+                source: assets (read-only)<br>
+                formats: png · jpg · webp · gif<br>
+                <span class="ok">✓ writes inside assets hard-blocked</span>
               </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <section class="band" id="surfaces">
-        <div class="wrap">
-          <div class="band-head">
-            <span class="band-index">03 / Surfaces</span>
-            <div>
-              <h2>One shared core. Run in Terminal or WZD Desktop.</h2>
-              <p>
-                Both surfaces run the exact same <code>agent-core</code> and <code>agent-runtime</code> packages — sharing your Keychain model profiles, synced skills, and MCP connectors automatically.
-              </p>
-            </div>
-          </div>
-
-          <div class="surfaces">
-            <article class="surface-card">
-              <span class="arch-tag">Terminal CLI</span>
-              <h3>wzdsh CLI</h3>
-              <p>Fast, scriptable Bun CLI for day-to-day skill runs, headless catalog checks, and quick single-shot drafts.</p>
-              <ul>
-                <li><code>wzdsh run [skill]</code> interactive REPL or <code>--once</code> automation</li>
-                <li>Live slash commands: <code>/skills</code>, <code>/use</code>, <code>/assets</code>, <code>/model</code>, <code>/usage</code></li>
-                <li>Zero-dependency stdio MCP connectors via <code>wzdsh connectors</code></li>
-                <li>Clean ANSI markdown rendering with full <code>NO_COLOR</code> support</li>
-              </ul>
-              <div class="surface-cmd">$ wzdsh run wzd-scan --workspace ./client-folder</div>
             </article>
 
-            <article class="surface-card dark-card">
-              <span class="arch-tag signal">Electron + TypeScript</span>
-              <h3>WZD Desktop</h3>
-              <p>Visual workbench with native macOS folder/image pickers, inline approval cards, and an embedded live browser pane.</p>
-              <ul>
-                <li>Side-by-side persistent browser pane for signed-in Klaviyo, Meta Ads, and Notion sessions</li>
-                <li>Read-only <code>browser_read_page</code> and <code>browser_screenshot</code> agent tools</li>
-                <li>Attach product photos and ad creatives directly for vision inspection</li>
-                <li>One-click Approve / Deny cards for shell commands and MCP tools</li>
-              </ul>
-              <div class="surface-cmd">$ cd apps/desktop &amp;&amp; bun install &amp;&amp; bun run start</div>
+            <article class="tri-card">
+              <div>
+                <h3>Native MCP connectors</h3>
+                <p>Connect Notion, Google Drive, Slack, or custom internal tools over stdio MCP with zero bloat — shared across both CLI and Desktop.</p>
+              </div>
+              <div class="mini-surface">
+                <strong>wzdsh connectors add notion</strong><br>
+                transport: stdio json-rpc<br>
+                policy: <span class="warn">approval: confirm</span><br>
+                config: ~/.wzd/connectors.json
+              </div>
+            </article>
+
+            <article class="tri-card">
+              <div>
+                <h3>Lightweight Bun runtime</h3>
+                <p>The entire bundled CLI is under 1 MB with fast startup, clean ANSI markdown rendering, and isolated client workspace boundaries.</p>
+              </div>
+              <div class="mini-surface">
+                <strong>dist/cli.js</strong> · 0.83 MB<br>
+                <strong>apps/desktop</strong> · Electron + TS<br>
+                <strong>wzd-skills</strong> · independent repo<br>
+                <span class="ok">✓ zero secrets in config files</span>
+              </div>
             </article>
           </div>
         </div>
       </section>
 
-      <section class="band" id="guardrails">
-        <div class="wrap">
-          <div class="band-head">
-            <span class="band-index">04 / Guardrails</span>
-            <div>
-              <h2>Read and draft freely. Gate every live mutation.</h2>
-              <p>
-                Agency workflows need speed during research and strict control before anything touches a live account or shared repository.
-              </p>
-            </div>
-          </div>
-
-          <div class="ledger">
-            <div class="ledger-col">
-              <h3 class="ledger-title ok">● Auto-allowed (read &amp; local draft)</h3>
-              <ul class="ledger-rows">
-                <li><span>Discover &amp; load synced skills and references</span><code>load_skill</code></li>
-                <li><span>Fetch public storefronts &amp; Shopify catalogs</span><code>fetch_url</code></li>
-                <li><span>Inspect images in workspace or read-only assets</span><code>inspect_image</code></li>
-                <li><span>Read &amp; write drafts inside active client workspace</span><code>write_file</code></li>
-                <li><span>Read open Desktop browser tab or screenshot</span><code>browser_read_page</code></li>
-              </ul>
-            </div>
-            <div class="ledger-col">
-              <h3 class="ledger-title gate">▲ Gated or Hard-Blocked</h3>
-              <ul class="ledger-rows">
-                <li><span>Execute any local shell command</span><code>approval required</code></li>
-                <li><span>Run external MCP connector tools (default)</span><code>approval required</code></li>
-                <li><span>Write inside shared wzdlabs/wzd-skills repo</span><code>hard-blocked</code></li>
-                <li><span>Write inside mounted --assets folder</span><code>hard-blocked</code></li>
-                <li><span>Escape active client workspace path</span><code>hard-blocked</code></li>
-              </ul>
-            </div>
+      <section class="bottom-cta">
+        <div class="container">
+          <h2>Try WZD now.</h2>
+          <div class="bottom-cta-row">
+            <button class="cta-primary" type="button" data-open-download>
+              <span>Download for macOS</span>
+              <span aria-hidden="true">↓</span>
+            </button>
+            <button class="cta-secondary" type="button" data-copy="wzdsh skills sync && wzdsh run">Copy CLI command</button>
           </div>
         </div>
       </section>
     </main>
 
     <footer class="footer">
-      <div class="wrap footer-inner">
-        <span>WZD.SH · Modular agent runtime by WZD Labs</span>
-        <div class="footer-links">
-          <a href="https://github.com/wzdlabs/wzdsh">wzdlabs/wzdsh</a>
-          <a href="#models">Models</a>
-          <a href="#top">Top ↑</a>
+      <div class="container">
+        <div class="footer-grid">
+          <div class="footer-col">
+            <a class="logo" href="#top">
+              <span class="logo-mark" aria-hidden="true">W</span>
+              WZD.SH
+            </a>
+          </div>
+          <div class="footer-col">
+            <h4>Product</h4>
+            <ul>
+              <li><a href="#skills">Skills Engine</a></li>
+              <li><a href="#models">Model APIs</a></li>
+              <li><a href="#desktop">WZD Desktop</a></li>
+              <li><a href="#capabilities">MCP Connectors</a></li>
+            </ul>
+          </div>
+          <div class="footer-col">
+            <h4>Providers</h4>
+            <ul>
+              <li><a href="#models">OpenRouter</a></li>
+              <li><a href="#models">Google Gemini</a></li>
+              <li><a href="#models">Anthropic</a></li>
+              <li><a href="#models">OpenAI &amp; Local</a></li>
+            </ul>
+          </div>
+          <div class="footer-col">
+            <h4>WZD Labs</h4>
+            <ul>
+              <li><a href="https://github.com/wzdlabs/wzdsh">GitHub</a></li>
+              <li><a href="https://wzd.sh">wzd.sh</a></li>
+            </ul>
+          </div>
+        </div>
+        <div class="footer-bottom">
+          <span>© 2026 WZD Labs</span>
+          <span>v0.3.0 · Terminal &amp; Desktop Skills Agent</span>
         </div>
       </div>
     </footer>
 
+    <div class="modal-backdrop" id="downloadModal" role="dialog" aria-modal="true" aria-labelledby="downloadModalTitle">
+      <div class="modal">
+        <button class="modal-close" type="button" id="closeDownloadModal" aria-label="Close download modal">×</button>
+        <p class="modal-eyebrow">WZD Desktop · v0.3.0</p>
+        <h3 id="downloadModalTitle">Download WZD for macOS</h3>
+        <p class="modal-sub" id="downloadModalSub">
+          Enter your email to unlock the macOS desktop app download and get notified when new builds ship.
+        </p>
+
+        <form class="modal-form" id="downloadGateForm" novalidate>
+          <input
+            class="modal-input"
+            id="downloadEmailInput"
+            type="email"
+            autocomplete="email"
+            placeholder="you@company.com"
+            required
+          >
+          <button class="modal-submit" type="submit" id="downloadSubmitBtn">Unlock macOS Download ↓</button>
+          <div class="modal-error" id="downloadError" role="alert"></div>
+          <p class="modal-note">No spam. Used only for WZD Desktop access and release notes.</p>
+        </form>
+
+        <div class="download-ready" id="downloadReady">
+          <a class="download-option" id="dmgArmLink" href="#">
+            <strong>macOS (Apple Silicon)</strong>
+            <span id="dmgArmMeta">coming soon</span>
+          </a>
+          <a class="download-option" id="dmgIntelLink" href="#">
+            <strong>macOS (Intel)</strong>
+            <span id="dmgIntelMeta">coming soon</span>
+          </a>
+          <div class="mini-surface">
+            <strong>Run Desktop from source today:</strong><br>
+            cd apps/desktop &amp;&amp; bun install &amp;&amp; bun run start
+          </div>
+          <button class="cta-secondary" type="button" style="justify-content:center;" data-copy="cd apps/desktop && bun install && bun run start">
+            Copy local desktop command
+          </button>
+        </div>
+      </div>
+    </div>
+
     <script>
-      const heroCommands = {
-        sync: "wzdsh skills sync && wzdsh skills list",
-        run: "wzdsh run wzd-scan --assets ~/Drive/Client/Assets",
-        desktop: "cd apps/desktop && bun install && bun run start",
+      // Configure these when you publish packaged .dmg builds and an email capture endpoint
+      // (e.g. a Vercel Function at /api/download-access, Klaviyo, Resend, or Formspree).
+      const DOWNLOAD_CONFIG = {
+        collectEndpoint: "",
+        macArm64Url: "",
+        macIntelUrl: "",
       };
 
-      const heroCmdText = document.getElementById("heroCmdText");
-      const heroCopyBtn = document.getElementById("heroCopyBtn");
-      let activeHeroCommand = heroCommands.sync;
+      const downloadModal = document.getElementById("downloadModal");
+      const downloadGateForm = document.getElementById("downloadGateForm");
+      const downloadEmailInput = document.getElementById("downloadEmailInput");
+      const downloadSubmitBtn = document.getElementById("downloadSubmitBtn");
+      const downloadError = document.getElementById("downloadError");
+      const downloadReady = document.getElementById("downloadReady");
+      const downloadModalSub = document.getElementById("downloadModalSub");
+      const dmgArmLink = document.getElementById("dmgArmLink");
+      const dmgIntelLink = document.getElementById("dmgIntelLink");
+      const dmgArmMeta = document.getElementById("dmgArmMeta");
+      const dmgIntelMeta = document.getElementById("dmgIntelMeta");
 
-      document.querySelectorAll("[data-cmd-tab]").forEach((tab) => {
-        tab.addEventListener("click", () => {
-          document.querySelectorAll("[data-cmd-tab]").forEach((btn) => btn.classList.remove("active"));
-          tab.classList.add("active");
-          activeHeroCommand = heroCommands[tab.dataset.cmdTab];
-          heroCmdText.innerHTML = `<span class="prompt">$</span>${activeHeroCommand}`;
+      const configureDownloadLink = (link, meta, url, filenameLabel) => {
+        if (url) {
+          link.href = url;
+          link.setAttribute("download", "");
+          link.classList.remove("disabled");
+          meta.textContent = filenameLabel;
+        } else {
+          link.href = "#";
+          link.classList.add("disabled");
+          link.onclick = (event) => event.preventDefault();
+          meta.textContent = "early access queued";
+        }
+      };
+
+      const showDownloadUnlocked = (email) => {
+        downloadGateForm.style.display = "none";
+        downloadReady.classList.add("visible");
+        downloadModalSub.textContent = DOWNLOAD_CONFIG.macArm64Url
+          ? `Access unlocked for ${email}. Choose your macOS build below.`
+          : `You're on the list (${email}). Packaged .dmg installers are coming next — or launch WZD Desktop from source now.`;
+        configureDownloadLink(dmgArmLink, dmgArmMeta, DOWNLOAD_CONFIG.macArm64Url, ".dmg · arm64");
+        configureDownloadLink(dmgIntelLink, dmgIntelMeta, DOWNLOAD_CONFIG.macIntelUrl, ".dmg · x64");
+      };
+
+      const openDownloadModal = () => {
+        downloadError.textContent = "";
+        const savedEmail = window.localStorage.getItem("wzd_download_email");
+        if (savedEmail) {
+          showDownloadUnlocked(savedEmail);
+        } else {
+          downloadGateForm.style.display = "grid";
+          downloadReady.classList.remove("visible");
+          downloadModalSub.textContent = "Enter your email to unlock the macOS desktop app download and get notified when new builds ship.";
+        }
+        downloadModal.classList.add("open");
+        if (!savedEmail) window.setTimeout(() => downloadEmailInput.focus(), 40);
+      };
+
+      const closeDownloadModal = () => {
+        downloadModal.classList.remove("open");
+      };
+
+      document.querySelectorAll("[data-open-download]").forEach((el) => {
+        el.addEventListener("click", (event) => {
+          event.preventDefault();
+          openDownloadModal();
         });
       });
 
-      const skillPreviews = {
+      document.getElementById("closeDownloadModal").addEventListener("click", closeDownloadModal);
+      downloadModal.addEventListener("click", (event) => {
+        if (event.target === downloadModal) closeDownloadModal();
+      });
+      document.addEventListener("keydown", (event) => {
+        if (event.key === "Escape" && downloadModal.classList.contains("open")) {
+          closeDownloadModal();
+        }
+      });
+
+      downloadGateForm.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        downloadError.textContent = "";
+        const email = downloadEmailInput.value.trim();
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+          downloadError.textContent = "Enter a valid email address to continue.";
+          return;
+        }
+        downloadSubmitBtn.disabled = true;
+        downloadSubmitBtn.textContent = "Unlocking...";
+        try {
+          if (DOWNLOAD_CONFIG.collectEndpoint) {
+            const response = await fetch(DOWNLOAD_CONFIG.collectEndpoint, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                email,
+                product: "wzd-desktop",
+                platform: "macos",
+                source: "wzd.sh",
+              }),
+            });
+            if (!response.ok) {
+              throw new Error("Could not register your email right now. Please try again.");
+            }
+          }
+          window.localStorage.setItem("wzd_download_email", email);
+          showDownloadUnlocked(email);
+        } catch (error) {
+          downloadError.textContent = error instanceof Error ? error.message : "Could not submit email.";
+        } finally {
+          downloadSubmitBtn.disabled = false;
+          downloadSubmitBtn.textContent = "Unlock macOS Download ↓";
+        }
+      });
+      const heroDemos = {
         scan: {
-          title: "wzdsh · wzd-scan · openrouter",
-          html: `
-            <div class="wb-line wb-cmd"><span class="sig">$</span> wzdsh run wzd-scan --workspace ./client-a</div>
-            <div class="wb-line wb-muted">skills: 4 loaded from ~/.wzd/skills · active: wzd-scan</div>
-            <div class="wb-line wb-tool">▸ fetch_url https://example-store.com/products.json</div>
-            <div class="wb-line wb-tool">▸ write_file market-map.md</div>
-            <div class="wb-line wb-ok">wzd › Saved 1-page market map with price gaps, real buyer quotes, 3 angles, and sourced URLs.</div>
+          title: "WZD Desktop — wzd-scan",
+          badge: "openrouter · claude-sonnet-4.5",
+          main: `
+            <div class="chat-user">Fetch the public catalog from example-store.com/products.json, map pricing gaps, and save a summary to store-check.md.</div>
+            <div class="tool-row">▸ fetch_url https://example-store.com/products.json</div>
+            <div class="tool-row">▸ write_file store-check.md</div>
+            <div class="chat-reply">
+              <strong>Saved to <code>store-check.md</code>.</strong><br><br>
+              Core bottoms sit between <strong>$82–$120</strong> with hero SKUs running low on inventory. Three competitor white-space angles and sourced quotes are ready for review.
+            </div>
+          `,
+          right: `
+            <div class="pane-card">
+              <div class="pane-card-title">Draft Output</div>
+              <div class="pane-card-body">store-check.md<br>· Price band: $39–$193<br>· Core band: $82–$120<br>· 3 angles drafted</div>
+            </div>
+            <div class="pane-card">
+              <div class="pane-card-title">Boundaries</div>
+              <div class="pane-card-body">✓ Workspace write allowed<br>✗ wzd-skills write blocked</div>
+            </div>
+            <div class="gate-box">
+              <div class="gate-box-label">Draft-first policy</div>
+              <p>Research and briefs stay local until reviewed and approved.</p>
+            </div>
           `,
         },
         meta: {
-          title: "wzdsh · wzd-meta-ads · anthropic",
-          html: `
-            <div class="wb-line wb-cmd"><span class="sig">$</span> wzdsh run wzd-meta-ads --assets ~/Drive/Brand/Creatives</div>
-            <div class="wb-line wb-tool">▸ read_skill_reference wzd-meta-ads/references/copy.md</div>
-            <div class="wb-line wb-tool">▸ inspect_image assets:hero-ugc-01.png</div>
-            <div class="wb-line wb-tool">▸ write_file drafts/ad-angles-v1.md</div>
-            <div class="wb-line wb-ok">wzd › Drafted 3 angles (5 variants each) grounded in the visual creative and claim evidence.</div>
-            <div class="wb-gate">APPROVAL GATE · Drafts stay local. Ads Manager changes require written approval and manual Publish.</div>
+          title: "WZD Desktop — wzd-meta-ads",
+          badge: "anthropic · claude-sonnet-4-5",
+          main: `
+            <div class="chat-user">Inspect hero-ugc-01.png from our mounted assets folder and draft 3 Meta ad angles using references/copy.md.</div>
+            <div class="tool-row">▸ read_skill_reference wzd-meta-ads/references/copy.md</div>
+            <div class="tool-row">▸ inspect_image assets:hero-ugc-01.png</div>
+            <div class="tool-row">▸ write_file drafts/meta-angles.md</div>
+            <div class="chat-reply">
+              <strong>Drafted 3 angles (5 variants each) in <code>drafts/meta-angles.md</code>.</strong><br><br>
+              Every hook ties directly to visual details observed in the creative and verified product claims.
+            </div>
+          `,
+          right: `
+            <div class="pane-card">
+              <div class="pane-card-title">Mounted Assets (RO)</div>
+              <div class="pane-card-body">hero-ugc-01.png (412 KB)<br>product-flatlay.webp<br>brand-voice.md</div>
+            </div>
+            <div class="gate-box">
+              <div class="gate-box-label">Approval Gate</div>
+              <p>No Ads Manager mutations run automatically. Final Publish is always manual.</p>
+            </div>
           `,
         },
         email: {
-          title: "wzdsh · wzd-email-audit · gemini",
-          html: `
-            <div class="wb-line wb-cmd"><span class="sig">$</span> wzdsh run wzd-email-audit --profile gemini</div>
-            <div class="wb-line wb-tool">▸ load_skill wzd-email-audit</div>
-            <div class="wb-line wb-tool">▸ fetch_url https://example-store.com</div>
-            <div class="wb-line wb-tool">▸ write_file drafts/value-flywheel-audit.md</div>
-            <div class="wb-line wb-ok">wzd › Recorded 5 red flags, prioritized single biggest bottleneck, and drafted popup + welcome copy.</div>
-            <div class="wb-gate">APPROVAL GATE · Read-only by default. Nothing in Klaviyo changes without explicit approval.</div>
+          title: "WZD Desktop — wzd-email-audit",
+          badge: "gemini · gemini-2.5-pro",
+          main: `
+            <div class="chat-user">Run the Value Flywheel audit on the storefront and draft a prioritized fix plan plus welcome series copy.</div>
+            <div class="tool-row">▸ load_skill wzd-email-audit</div>
+            <div class="tool-row">▸ fetch_url https://example-store.com</div>
+            <div class="tool-row">▸ write_file drafts/email-audit.md</div>
+            <div class="chat-reply">
+              <strong>Audit complete in <code>drafts/email-audit.md</code>.</strong><br><br>
+              Logged all 5 red flags, highlighted the single biggest bottleneck first, and drafted popup and 4-part welcome copy for signoff.
+            </div>
+          `,
+          right: `
+            <div class="pane-card">
+              <div class="pane-card-title">Active Skill</div>
+              <div class="pane-card-body">wzd-email-audit<br>Mode: read &amp; draft only<br>Handoff: wzd-email-build</div>
+            </div>
+            <div class="gate-box">
+              <div class="gate-box-label">Klaviyo Protection</div>
+              <p>Zero flows enabled, suppressed, or sent without explicit written approval.</p>
+            </div>
           `,
         },
-        desktop: {
-          title: "WZD Desktop · embedded browser + MCP",
-          html: `
-            <div class="wb-line wb-muted">Workspace: ~/Clients/Brand · Assets: ~/Drive/Brand (read-only)</div>
-            <div class="wb-line wb-muted">Connectors: notion (enabled, approval: confirm)</div>
-            <div class="wb-line wb-tool">▸ browser_read_page embedded browser pane</div>
-            <div class="wb-line wb-tool">▸ browser_screenshot capture embedded browser</div>
-            <div class="wb-line wb-ok">wzd › Reviewed the signed-in flow draft on screen and logged 3 copy fixes in ./review-notes.md.</div>
-            <div class="wb-gate">APPROVAL CARD · mcp_notion_create_page → [ Approve ]  [ Deny ]</div>
+        browser: {
+          title: "WZD Desktop — Browser + MCP",
+          badge: "embedded browser · persist:wzd",
+          main: `
+            <div class="chat-user">Read the open Klaviyo draft tab in the right browser pane and check if the welcome trigger matches our map.</div>
+            <div class="tool-row">▸ browser_read_page embedded browser pane</div>
+            <div class="tool-row">▸ browser_screenshot capture embedded browser</div>
+            <div class="chat-reply">
+              <strong>Verified the open browser tab.</strong><br><br>
+              The trigger is pointed at the newsletter list, smart sending is enabled, and flow status is still <strong>Draft</strong>. Ready to save review notes.
+            </div>
+          `,
+          right: `
+            <div class="pane-card">
+              <div class="pane-card-title">Embedded Browser</div>
+              <div class="pane-card-body">Signed in by you locally.<br>Read-only page &amp; screenshot inspection.</div>
+            </div>
+            <div class="pane-card">
+              <div class="pane-card-title">MCP Plugins</div>
+              <div class="pane-card-body">notion · confirm<br>gdrive · confirm</div>
+            </div>
           `,
         },
       };
 
-      const wbTitle = document.getElementById("wbTitle");
-      const wbScreen = document.getElementById("wbScreen");
+      const heroWinTitle = document.getElementById("heroWinTitle");
+      const heroWinBadge = document.getElementById("heroWinBadge");
+      const heroIdeMain = document.getElementById("heroIdeMain");
+      const heroIdeRight = document.getElementById("heroIdeRight");
 
-      const renderPreview = (key) => {
-        const preview = skillPreviews[key];
-        wbTitle.textContent = preview.title;
-        wbScreen.innerHTML = preview.html;
+      const setHeroDemo = (key) => {
+        const d = heroDemos[key];
+        heroWinTitle.textContent = d.title;
+        heroWinBadge.textContent = d.badge;
+        heroIdeMain.innerHTML = d.main;
+        heroIdeRight.innerHTML = d.right;
       };
 
-      document.querySelectorAll("[data-skill]").forEach((pill) => {
-        pill.addEventListener("click", () => {
-          document.querySelectorAll("[data-skill]").forEach((btn) => btn.classList.remove("active"));
-          pill.classList.add("active");
-          renderPreview(pill.dataset.skill);
+      document.querySelectorAll("[data-demo]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll("[data-demo]").forEach((item) => item.classList.remove("active"));
+          btn.classList.add("active");
+          setHeroDemo(btn.dataset.demo);
         });
       });
-      renderPreview("scan");
+      setHeroDemo("scan");
 
-      const providers = {
+      const modelData = {
         openrouter: {
-          tag: "OPENROUTER",
-          title: "One key, hundreds of models",
-          desc: "Route to Claude, GPT, Gemini, or DeepSeek through a single OpenRouter key stored in macOS Keychain.",
+          title: "OpenRouter",
+          desc: "Route to Claude, GPT, Gemini, and DeepSeek behind one Keychain-stored API key.",
+          code: "$ wzdsh models add openrouter --model anthropic/claude-sonnet-4.5\n$ wzdsh models test openrouter --filter gemini",
           cmd: "wzdsh models add openrouter --model anthropic/claude-sonnet-4.5",
-          snippet: "$ wzdsh models add openrouter --model anthropic/claude-sonnet-4.5\n$ wzdsh models test openrouter --filter gemini\n$ wzdsh models update openrouter --model google/gemini-2.5-pro",
-          auth: "Auth: macOS Keychain or OPENROUTER_API_KEY",
+          auth: "Keychain · OPENROUTER_API_KEY",
         },
         gemini: {
-          tag: "GOOGLE GEMINI API",
-          title: "Native Gemini Developer API",
-          desc: "Direct v1beta generateContent transport with x-goog-api-key header, vision inlineData, function calling, and thought signature support.",
+          title: "Google Gemini API",
+          desc: "Official v1beta generateContent client with x-goog-api-key auth, vision inlineData, and tool calling.",
+          code: "$ wzdsh models add gemini --model gemini-2.5-pro\n$ wzdsh models test gemini --list",
           cmd: "wzdsh models add gemini --model gemini-2.5-pro",
-          snippet: "$ wzdsh models add gemini --model gemini-2.5-pro\n$ wzdsh models test gemini --list\n$ wzdsh run wzd-scan --profile gemini",
-          auth: "Auth: macOS Keychain or GEMINI_API_KEY",
+          auth: "Keychain · GEMINI_API_KEY",
         },
         anthropic: {
-          tag: "ANTHROPIC API",
-          title: "Direct Messages API",
-          desc: "Native Anthropic Messages API with tool_use blocks, base64 image inspection, and clean token accounting.",
+          title: "Anthropic API",
+          desc: "Native Anthropic Messages API with tool_use blocks and base64 image inspection.",
+          code: "$ wzdsh models add anthropic --model claude-sonnet-4-5\n$ wzdsh run wzd-meta-ads --profile anthropic",
           cmd: "wzdsh models add anthropic --model claude-sonnet-4-5",
-          snippet: "$ wzdsh models add anthropic --model claude-sonnet-4-5\n$ wzdsh models test anthropic --list\n$ wzdsh run wzd-meta-ads --profile anthropic",
-          auth: "Auth: macOS Keychain or ANTHROPIC_API_KEY",
+          auth: "Keychain · ANTHROPIC_API_KEY",
         },
         openai: {
-          tag: "OPENAI API",
-          title: "Stateless Responses API",
-          desc: "Uses OpenAI's Responses API with store: false and full function calling plus multimodal input_image blocks.",
+          title: "OpenAI API",
+          desc: "Stateless OpenAI Responses API (store: false) with function calling and multimodal input.",
+          code: "$ wzdsh models add openai --model gpt-5\n$ wzdsh run wzd-scan --profile openai",
           cmd: "wzdsh models add openai --model gpt-5",
-          snippet: "$ wzdsh models add openai --model gpt-5\n$ wzdsh models test openai\n$ wzdsh run wzd-email-audit --profile openai",
-          auth: "Auth: macOS Keychain or OPENAI_API_KEY",
+          auth: "Keychain · OPENAI_API_KEY",
         },
         custom: {
-          tag: "CUSTOM / LOCAL",
-          title: "Bring Ollama, LM Studio, or any gateway",
-          desc: "Connect any OpenAI-compatible base URL with --no-key for local models or --key-env for private internal gateways.",
+          title: "Local & Custom Endpoints",
+          desc: "Connect Ollama, LM Studio, vLLM, or any OpenAI-compatible internal gateway.",
+          code: "$ wzdsh models add custom --id local \\\n    --base-url http://127.0.0.1:11434/v1 \\\n    --model qwen2.5:14b --no-key",
           cmd: "wzdsh models add custom --id local --base-url http://127.0.0.1:11434/v1 --model qwen2.5:14b --no-key",
-          snippet: "$ wzdsh models add custom --id local \\\n    --base-url http://127.0.0.1:11434/v1 \\\n    --model qwen2.5:14b --no-key",
-          auth: "Auth: --no-key or custom --key-env VARIABLE",
+          auth: "No key required · or --key-env",
         },
       };
 
-      const provTag = document.getElementById("provTag");
-      const provTitle = document.getElementById("provTitle");
-      const provDesc = document.getElementById("provDesc");
-      const provSnippet = document.getElementById("provSnippet");
-      const provAuth = document.getElementById("provAuth");
-      const provCopyBtn = document.getElementById("provCopyBtn");
-      let activeProviderCmd = providers.openrouter.cmd;
+      const modelTitle = document.getElementById("modelTitle");
+      const modelDesc = document.getElementById("modelDesc");
+      const modelCode = document.getElementById("modelCode");
+      const modelAuth = document.getElementById("modelAuth");
+      const modelCopyBtn = document.getElementById("modelCopyBtn");
+      let activeModelCmd = modelData.openrouter.cmd;
 
-      const renderProvider = (key) => {
-        const p = providers[key];
-        provTag.textContent = p.tag;
-        provTitle.textContent = p.title;
-        provDesc.textContent = p.desc;
-        provSnippet.textContent = p.snippet;
-        provAuth.textContent = p.auth;
-        activeProviderCmd = p.cmd;
+      const setModel = (key) => {
+        const m = modelData[key];
+        modelTitle.textContent = m.title;
+        modelDesc.textContent = m.desc;
+        modelCode.textContent = m.code;
+        modelAuth.textContent = m.auth;
+        activeModelCmd = m.cmd;
       };
 
       document.querySelectorAll("[data-provider]").forEach((btn) => {
         btn.addEventListener("click", () => {
           document.querySelectorAll("[data-provider]").forEach((item) => item.classList.remove("active"));
           btn.classList.add("active");
-          renderProvider(btn.dataset.provider);
+          setModel(btn.dataset.provider);
         });
       });
-      renderProvider("openrouter");
+      setModel("openrouter");
 
-      const copyText = async (text, button, fallbackLabel) => {
+      const copyToClipboard = async (text, el) => {
+        const original = el.textContent;
         try {
           await navigator.clipboard.writeText(text);
-          button.textContent = "Copied";
+          el.textContent = "Copied";
           window.setTimeout(() => {
-            button.textContent = fallbackLabel;
-          }, 1600);
+            el.textContent = original;
+          }, 1500);
         } catch {
-          button.textContent = "Select";
+          el.textContent = "Select";
         }
       };
 
-      heroCopyBtn.addEventListener("click", () => copyText(activeHeroCommand, heroCopyBtn, "Copy"));
-      provCopyBtn.addEventListener("click", () => copyText(activeProviderCmd, provCopyBtn, "Copy command"));
+      modelCopyBtn.addEventListener("click", () => copyToClipboard(activeModelCmd, modelCopyBtn));
+
+      document.querySelectorAll("[data-copy]").forEach((el) => {
+        el.addEventListener("click", (event) => {
+          if (el.tagName === "A") event.preventDefault();
+          const labelTarget = el.querySelector("span") || el;
+          copyToClipboard(el.dataset.copy, labelTarget);
+        });
+      });
+
+      const demoGateStatus = document.getElementById("demoGateStatus");
+      document.getElementById("demoApprove").addEventListener("click", () => {
+        demoGateStatus.textContent = "approved · executing tool";
+        demoGateStatus.style.color = "#77d4a5";
+      });
+      document.getElementById("demoDeny").addEventListener("click", () => {
+        demoGateStatus.textContent = "denied · stopped safely";
+        demoGateStatus.style.color = "#ff9c8a";
+      });
     </script>
   </body>
 </html>
