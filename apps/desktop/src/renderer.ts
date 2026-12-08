@@ -170,7 +170,12 @@ function toolIcon(toolName: string): string {
   return ICONS.file;
 }
 
-const modelSelect = document.getElementById("modelSelect") as HTMLSelectElement;
+const modelTrigger = document.getElementById("modelTrigger") as HTMLButtonElement;
+const modelTriggerLabel = document.getElementById("modelTriggerLabel")!;
+const modelPopover = document.getElementById("modelPopover")!;
+const composerSkillChip = document.getElementById("composerSkillChip")!;
+const composerSkillName = document.getElementById("composerSkillName")!;
+const clearSkillChipBtn = document.getElementById("clearSkillChipBtn") as HTMLButtonElement;
 const usageLabel = document.getElementById("usageLabel")!;
 const skillList = document.getElementById("skillList")!;
 const workspaceShortEl = document.getElementById("workspaceShort")!;
@@ -322,26 +327,89 @@ function setFormStatus(message: string, kind: "ok" | "error" | "" = ""): void {
   modelFormStatus.className = `form-status${kind ? ` ${kind}` : ""}`;
 }
 
-function renderState(state: AppState): void {
-  currentState = state;
-  updatePaneHeader();
+function shortModelLabel(model: string): string {
+  const parts = model.split("/");
+  return parts[parts.length - 1] ?? model;
+}
 
-  modelSelect.innerHTML = "";
+function renderModelPopover(state: AppState): void {
+  const active = state.profiles.find((p) => p.id === state.activeProfileId) ?? state.profiles[0] ?? null;
+  modelTriggerLabel.textContent = active ? shortModelLabel(active.model) : "Connect model";
+
+  modelPopover.innerHTML = "";
+  const label = document.createElement("div");
+  label.className = "popover-label";
+  label.textContent = "Models";
+  modelPopover.append(label);
+
   if (state.profiles.length === 0) {
-    const opt = document.createElement("option");
-    opt.textContent = "Add a model →";
-    modelSelect.append(opt);
+    const empty = document.createElement("div");
+    empty.style.cssText = "font-size:12px;color:var(--faint);padding:6px 8px;";
+    empty.textContent = "No models added yet";
+    modelPopover.append(empty);
   } else {
     for (const profile of state.profiles) {
-      const opt = document.createElement("option");
-      opt.value = profile.id;
-      opt.textContent = `${profile.displayName} · ${profile.model}`;
-      opt.selected = profile.id === state.activeProfileId;
-      modelSelect.append(opt);
+      const isSelected = profile.id === state.activeProfileId;
+      const item = document.createElement("button");
+      item.type = "button";
+      item.className = `popover-item${isSelected ? " active" : ""}`;
+      item.setAttribute("role", "menuitemradio");
+      item.setAttribute("aria-checked", String(isSelected));
+      item.innerHTML =
+        `<span class="popover-item-main"><span class="popover-item-title">${escapeHtml(shortModelLabel(profile.model))}</span>` +
+        `<span class="popover-item-sub">${escapeHtml(profile.displayName)} · ${escapeHtml(profile.model)}</span></span>` +
+        `${isSelected ? ICONS.check : ""}`;
+      item.addEventListener("click", async () => {
+        closeModelPopover();
+        renderState(await window.wzd.selectModel(profile.id));
+      });
+      modelPopover.append(item);
     }
   }
 
+  const divider = document.createElement("div");
+  divider.className = "popover-divider";
+  modelPopover.append(divider);
+
+  const manage = document.createElement("button");
+  manage.type = "button";
+  manage.className = "popover-item";
+  manage.innerHTML =
+    `<span class="popover-item-main"><span class="popover-item-title">Add or manage models…</span>` +
+    `<span class="popover-item-sub">OpenRouter, Gemini, Anthropic, OpenAI, Local</span></span>`;
+  manage.addEventListener("click", () => {
+    closeModelPopover();
+    setFormStatus("");
+    modelsModal.classList.add("open");
+  });
+  modelPopover.append(manage);
+}
+
+function closeModelPopover(): void {
+  modelPopover.classList.remove("open");
+  modelTrigger.classList.remove("open");
+  modelTrigger.setAttribute("aria-expanded", "false");
+}
+
+function syncComposerState(): void {
+  promptInput.style.height = "auto";
+  promptInput.style.height = `${Math.min(promptInput.scrollHeight, 180)}px`;
+  const hasPayload = promptInput.value.trim().length > 0 || pendingImages.length > 0;
+  sendBtn.disabled = sending || !hasPayload;
+}
+
+function renderState(state: AppState): void {
+  currentState = state;
+  updatePaneHeader();
+  renderModelPopover(state);
   renderSavedModels(state);
+
+  if (state.activeSkill) {
+    composerSkillName.textContent = formatSkillLabel(state.activeSkill);
+    composerSkillChip.classList.add("visible");
+  } else {
+    composerSkillChip.classList.remove("visible");
+  }
 
   workspaceShortEl.textContent = shortFolderName(state.workspaceDir);
   assetsShortEl.textContent = shortFolderName(state.assetsDir);
@@ -432,6 +500,7 @@ function renderAttachments(): void {
     chip.append(remove);
     attachmentStrip.append(chip);
   });
+  syncComposerState();
 }
 
 function appendUserMessage(text: string, images: ImageAttachment[]): void {
@@ -500,14 +569,14 @@ async function handleSend(): Promise<void> {
   appendUserMessage(text || "(inspect attached images)", images);
 
   sending = true;
-  sendBtn.disabled = true;
+  syncComposerState();
   try {
     await window.wzd.send(text || "Inspect the attached image(s).", images);
   } catch (error) {
     appendToolPill(ICONS.alert, `Error: ${error instanceof Error ? error.message : String(error)}`, true);
   } finally {
     sending = false;
-    sendBtn.disabled = false;
+    syncComposerState();
   }
 }
 
@@ -630,10 +699,27 @@ chatPane.addEventListener("drop", async (event) => {
   renderAttachments();
 });
 
-// Models modal
-document.getElementById("manageModelsBtn")!.addEventListener("click", () => {
-  setFormStatus("");
-  modelsModal.classList.add("open");
+// Model popover + modal
+modelTrigger.addEventListener("click", (event) => {
+  event.stopPropagation();
+  const next = !modelPopover.classList.contains("open");
+  modelPopover.classList.toggle("open", next);
+  modelTrigger.classList.toggle("open", next);
+  modelTrigger.setAttribute("aria-expanded", String(next));
+});
+document.addEventListener("click", (event) => {
+  if (!modelPopover.contains(event.target as Node) && !modelTrigger.contains(event.target as Node)) {
+    closeModelPopover();
+  }
+});
+document.addEventListener("keydown", (event) => {
+  if (event.key === "Escape") {
+    closeModelPopover();
+    modelsModal.classList.remove("open");
+  }
+});
+clearSkillChipBtn.addEventListener("click", async () => {
+  renderState(await window.wzd.selectSkill(null));
 });
 document.getElementById("closeModelsModal")!.addEventListener("click", () => modelsModal.classList.remove("open"));
 modelsModal.addEventListener("click", (event) => {
@@ -666,12 +752,6 @@ addModelForm.addEventListener("submit", async (event) => {
     setFormStatus(error instanceof Error ? error.message : String(error), "error");
   } finally {
     saveModelBtn.disabled = false;
-  }
-});
-
-modelSelect.addEventListener("change", async () => {
-  if (modelSelect.value && currentState?.profiles.some((p) => p.id === modelSelect.value)) {
-    renderState(await window.wzd.selectModel(modelSelect.value));
   }
 });
 document.getElementById("linkSkillsBtn")!.addEventListener("click", async () => {
@@ -817,6 +897,7 @@ browserView.addEventListener("did-navigate", () => {
 });
 
 sendBtn.addEventListener("click", () => void handleSend());
+promptInput.addEventListener("input", syncComposerState);
 promptInput.addEventListener("keydown", (event) => {
   if (event.key === "Enter" && !event.shiftKey) {
     event.preventDefault();
@@ -826,4 +907,5 @@ promptInput.addEventListener("keydown", (event) => {
 
 void window.wzd.bootstrap().then((state) => {
   renderState(state);
+  syncComposerState();
 });
