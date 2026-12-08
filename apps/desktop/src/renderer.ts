@@ -139,6 +139,15 @@ const PROVIDER_DEFAULTS: Record<string, { id: string; model: string; baseUrl: st
   custom: { id: "local", model: "qwen2.5:14b", baseUrl: "http://127.0.0.1:11434/v1" },
 };
 
+function formatSkillLabel(name: string): string {
+  return name
+    .replace(/^wzd[-_]+/i, "")
+    .split(/[-_]+/)
+    .filter(Boolean)
+    .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+    .join(" ");
+}
+
 function skillIcon(name: string): string {
   const lower = name.toLowerCase();
   if (lower.includes("scan") || lower.includes("research")) return ICONS.search;
@@ -169,6 +178,7 @@ const attachmentStrip = document.getElementById("attachmentStrip")!;
 const promptInput = document.getElementById("promptInput") as HTMLTextAreaElement;
 const sendBtn = document.getElementById("sendBtn") as HTMLButtonElement;
 const workspaceGrid = document.getElementById("workspaceGrid")!;
+const toggleSidebarBtn = document.getElementById("toggleSidebarBtn") as HTMLButtonElement;
 const toggleBrowserBtn = document.getElementById("toggleBrowserBtn") as HTMLButtonElement;
 const browserResizer = document.getElementById("browserResizer")!;
 const browserView = document.getElementById("browserView") as WebviewElement;
@@ -195,7 +205,7 @@ let hasConversation = false;
 function renderWelcome(): void {
   if (hasConversation) return;
   const activeSkill = currentState?.activeSkill;
-  const heading = activeSkill ? `Ready to run ${activeSkill}` : "What are we working on today?";
+  const heading = activeSkill ? `Ready for ${formatSkillLabel(activeSkill)}` : "What are we working on today?";
   const subtitle = activeSkill
     ? "Your active skill is loaded. Drop visuals here, pick a client folder on the left, or open the Browser pane."
     : "Choose a skill in the sidebar, pick your client workspace, or attach product visuals to start drafting.";
@@ -327,11 +337,13 @@ function renderState(state: AppState): void {
     skillList.append(empty);
   } else {
     for (const skill of state.skills) {
+      const label = formatSkillLabel(skill.name);
       const btn = document.createElement("button");
       btn.type = "button";
       btn.className = `skill-item${state.activeSkill === skill.name ? " active" : ""}`;
+      btn.title = `${label} — ${skill.description}`;
       btn.innerHTML =
-        `<div class="skill-head"><span class="skill-icon">${skillIcon(skill.name)}</span><div class="skill-name">${escapeHtml(skill.name)}</div></div>` +
+        `<div class="skill-head"><span class="skill-icon">${skillIcon(skill.name)}</span><div class="skill-name">${escapeHtml(label)}</div></div>` +
         `<div class="skill-desc">${escapeHtml(skill.description.slice(0, 88))}</div>`;
       btn.addEventListener("click", async () => {
         const next = state.activeSkill === skill.name ? null : skill.name;
@@ -683,6 +695,43 @@ connectorForm.addEventListener("submit", async (event) => {
   connectorForm.classList.remove("open");
 });
 
+function setSidebarCollapsed(collapsed: boolean): void {
+  workspaceGrid.classList.toggle("sidebar-collapsed", collapsed);
+  window.localStorage.setItem("wzd_sidebar_collapsed", collapsed ? "1" : "0");
+  const current = parseInt(getComputedStyle(workspaceGrid).getPropertyValue("--browser-width"), 10);
+  if (Number.isFinite(current)) {
+    workspaceGrid.style.setProperty("--browser-width", `${clampBrowserWidth(current)}px`);
+  }
+}
+
+if (window.localStorage.getItem("wzd_sidebar_collapsed") === "1") {
+  workspaceGrid.classList.add("sidebar-collapsed");
+}
+
+toggleSidebarBtn.addEventListener("click", () => {
+  setSidebarCollapsed(!workspaceGrid.classList.contains("sidebar-collapsed"));
+});
+
+document.getElementById("railWorkspaceBtn")!.addEventListener("click", async () => {
+  renderState(await window.wzd.pickFolder("workspace"));
+});
+document.getElementById("railAssetsBtn")!.addEventListener("click", async () => {
+  renderState(await window.wzd.pickFolder("assets"));
+});
+document.getElementById("railConnectorsBtn")!.addEventListener("click", () => {
+  setSidebarCollapsed(false);
+  connectorForm.classList.add("open");
+});
+document.getElementById("railSyncBtn")!.addEventListener("click", async () => {
+  try {
+    const { state } = await window.wzd.syncSkills();
+    renderState(state);
+    appendToolPill(ICONS.check, "Synced skills");
+  } catch (error) {
+    appendToolPill(ICONS.alert, `Sync failed: ${error instanceof Error ? error.message : String(error)}`, true);
+  }
+});
+
 const DEFAULT_BROWSER_WIDTH = 500;
 const savedBrowserWidth = Number(window.localStorage.getItem("wzd_browser_width"));
 if (Number.isFinite(savedBrowserWidth) && savedBrowserWidth >= 320) {
@@ -690,7 +739,8 @@ if (Number.isFinite(savedBrowserWidth) && savedBrowserWidth >= 320) {
 }
 
 function clampBrowserWidth(desired: number): number {
-  const maxAllowed = Math.max(360, window.innerWidth - 268 - 340 - 6);
+  const sidebarWidth = workspaceGrid.classList.contains("sidebar-collapsed") ? 58 : 268;
+  const maxAllowed = Math.max(360, window.innerWidth - sidebarWidth - 320 - 6);
   return Math.round(Math.min(Math.max(desired, 320), maxAllowed));
 }
 
