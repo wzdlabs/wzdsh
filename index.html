@@ -5,13 +5,13 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta
       name="description"
-      content="WZD is a guided terminal tutor that takes you from Python beginner to job-ready backend developer through practice, projects, and gated assessments."
+      content="WZD is a terminal agent powered by wzdlabs/wzd-skills, with multi-provider model APIs, workspace drafting, and explicit approval gates."
     >
     <meta name="theme-color" content="#0a0a0a">
-    <meta property="og:title" content="WZD — Learn Python from zero to job-ready">
+    <meta property="og:title" content="WZD — Terminal agent powered by wzd-skills">
     <meta
       property="og:description"
-      content="An agentic Python tutor with a real curriculum, gated assessments, adaptive pacing, and your choice of AI model."
+      content="Run modular WZD skills from the terminal with your choice of official AI model API, local workspace drafting, and explicit approval gates."
     >
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://wzd.sh">
@@ -19,7 +19,7 @@
       rel="icon"
       href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230a0a0a'/%3E%3Cpath d='m16 18 14 14-14 14m20 0h13' fill='none' stroke='%23fff' stroke-width='5'/%3E%3C/svg%3E"
     >
-    <title>WZD — Learn Python from zero to job-ready</title>
+    <title>WZD — Terminal agent powered by wzd-skills</title>
     <style>
       :root {
         --paper: #0a0a0a;
@@ -778,9 +778,9 @@
       <div class="shell nav-inner">
         <a class="brand" href="#top" aria-label="WZD home">WZD<span>.SH</span></a>
         <div class="nav-links">
-          <a href="#path">Curriculum</a>
-          <a href="#tutor">Tutor</a>
+          <a href="#workflow">Workflow</a>
           <a href="#models">Models</a>
+          <a href="#guardrails">Guardrails</a>
         </div>
         <a class="github-link" href="https://github.com/wzdlabs/wzdsh" aria-label="WZD on GitHub" title="GitHub">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 .7a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2.23c-3.22.7-3.9-1.37-3.9-1.37-.52-1.34-1.28-1.7-1.28-1.7-1.05-.72.08-.71.08-.71 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.57-.29-5.27-1.28-5.27-5.68 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.47.11-3.05 0 0 .97-.31 3.16 1.18a10.9 10.9 0 0 1 5.76 0c2.2-1.49 3.16-1.18 3.16-1.18.63 1.58.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.42-2.71 5.38-5.29 5.67.42.36.79 1.06.79 2.14v3.18c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .7Z"/></svg>
@@ -791,88 +791,63 @@
     <main id="top">
       <section class="hero" id="hero" aria-labelledby="hero-title">
         <div class="hero-inner">
-          <p class="kicker"><span class="kicker-dot" aria-hidden="true"></span>Public CLI · v0.2.1</p>
-          <h1 id="hero-title">Learn Python from zero to job-ready.</h1>
+          <p class="kicker"><span class="kicker-dot" aria-hidden="true"></span>WZD Labs CLI · v0.3.0</p>
+          <h1 id="hero-title">Run WZD skills directly from the terminal.</h1>
           <p class="hero-copy">
-            WZD is a guided, agentic tutor that teaches you in the terminal, checks what you can actually build, and moves you forward only when the evidence says you are ready.
+            WZD syncs your independent wzd-skills repository, connects your choice of official AI model API, drafts in isolated workspaces, and gates every live action behind explicit approval.
           </p>
           <div class="hero-actions">
-            <button class="command-copy" type="button" data-copy-command="bunx wzdsh python" aria-label="Copy bunx wzdsh python to clipboard">
-              <span class="command-code"><span class="command-prompt" aria-hidden="true">$</span>bunx wzdsh python</span>
+            <button class="command-copy" type="button" data-copy-command="wzdsh skills sync && wzdsh run" aria-label="Copy wzdsh launch command to clipboard">
+              <span class="command-code"><span class="command-prompt" aria-hidden="true">$</span>wzdsh skills sync &amp;&amp; wzdsh run</span>
               <span class="copy-label" aria-live="polite">Copy</span>
             </button>
-            <a class="button" href="#path">Explore the 0–100 path</a>
+            <a class="button" href="#models">See supported models</a>
           </div>
-          <p class="launch-note">Requires Bun · Progress saves locally</p>
+          <p class="launch-note">Powered by Bun · Skills stay independent in wzdlabs/wzd-skills</p>
         </div>
       </section>
 
-      <ul class="shell proof-strip" aria-label="Program facts">
+      <ul class="shell proof-strip" aria-label="Agent facts">
         <li class="proof">
-          <span class="proof-value">Learn → Build → Prove</span>
-          <span class="proof-label">Beginner to junior Python backend developer</span>
+          <span class="proof-value">Sync → Run → Approve</span>
+          <span class="proof-label">Independent skill workflows with workspace isolation</span>
         </li>
         <li class="proof">
-          <span class="proof-value">10 gates</span>
-          <span class="proof-label">Assessments, projects, and proof of mastery</span>
+          <span class="proof-value">5 providers</span>
+          <span class="proof-label">OpenRouter, Gemini, Anthropic, OpenAI, and custom endpoints</span>
         </li>
         <li class="proof">
-          <span class="proof-value">760–1,250h</span>
-          <span class="proof-label">Adaptive estimate that updates with your pace</span>
+          <span class="proof-value">Draft first</span>
+          <span class="proof-label">Read and draft locally; explicit signoff before shell or live writes</span>
         </li>
       </ul>
 
-      <section class="section" id="tutor">
+      <section class="section" id="workflow">
         <div class="shell">
           <div class="section-heading">
-            <p class="section-label">The tutor</p>
-            <h2>Guidance that makes you think, not copy.</h2>
+            <p class="section-label">The workflow</p>
+            <h2>One CLI runtime. Decoupled skills.</h2>
             <p class="section-description">
-              The tutor sees your current competency, work, attempts, and evidence. It teaches at your level, gives progressive hints, and adapts the next exercise without quietly doing the learning for you.
+              Skills live in their own repository and sync on demand. Updating a workflow or reference doc immediately updates what the agent runs—no CLI rebuild required.
             </p>
           </div>
 
           <div class="card-grid">
             <article class="card">
-              <span class="card-tag">Teach</span>
-              <h3>One concept at a time</h3>
-              <p>Short explanations lead directly into terminal practice. The tutor checks understanding before increasing difficulty.</p>
+              <span class="card-tag">Sync</span>
+              <h3>Independent skills repo</h3>
+              <p>Pull the latest SKILL.md playbooks and references with wzdsh skills sync, or link a local git clone with wzdsh skills link.</p>
             </article>
             <article class="card">
-              <span class="card-tag">Practice</span>
-              <h3>Run real Python</h3>
-              <p>Write, execute, debug, and test code in a dedicated workspace. Errors become teaching moments, not dead ends.</p>
+              <span class="card-tag">Execute</span>
+              <h3>Tool-calling workspace loop</h3>
+              <p>Load skills and references lazily, inspect public storefronts, and write structured briefs and drafts directly into the active client workspace.</p>
             </article>
             <article class="card">
-              <span class="card-tag">Prove</span>
-              <h3>Earn every unlock</h3>
-              <p>Time spent never substitutes for mastery. Passing assessments and project evidence unlock the next gate.</p>
+              <span class="card-tag">Approve</span>
+              <h3>Protected boundaries</h3>
+              <p>Writes inside the shared skills repo are blocked in code, and shell commands always pause for explicit terminal confirmation.</p>
             </article>
-          </div>
-        </div>
-      </section>
-
-      <section class="section" id="path">
-        <div class="shell">
-          <div class="section-heading">
-            <p class="section-label">The path</p>
-            <h2>Ten gates between first command and first role.</h2>
-            <p class="section-description">
-              The path targets junior backend work: Python fundamentals, professional tooling, APIs, databases, production systems, and a portfolio that can survive an interview.
-            </p>
-          </div>
-
-          <div class="path">
-            <article class="path-item"><span class="path-level">00–10</span><h3>Computer + terminal</h3><p class="path-hours">20–40 active hours</p></article>
-            <article class="path-item"><span class="path-level">10–20</span><h3>Core Python</h3><p class="path-hours">60–100 active hours</p></article>
-            <article class="path-item"><span class="path-level">20–30</span><h3>Problem solving</h3><p class="path-hours">70–110 active hours</p></article>
-            <article class="path-item"><span class="path-level">30–40</span><h3>Git + tooling</h3><p class="path-hours">60–100 active hours</p></article>
-            <article class="path-item"><span class="path-level">40–50</span><h3>Testing + quality</h3><p class="path-hours">80–130 active hours</p></article>
-            <article class="path-item"><span class="path-level">50–60</span><h3>SQL + HTTP + APIs</h3><p class="path-hours">80–130 active hours</p></article>
-            <article class="path-item"><span class="path-level">60–70</span><h3>Backend development</h3><p class="path-hours">110–170 active hours</p></article>
-            <article class="path-item"><span class="path-level">70–80</span><h3>Production systems</h3><p class="path-hours">90–140 active hours</p></article>
-            <article class="path-item"><span class="path-level">80–90</span><h3>Engineering maturity</h3><p class="path-hours">90–150 active hours</p></article>
-            <article class="path-item"><span class="path-level">90–100</span><h3>Portfolio + hiring</h3><p class="path-hours">100–180 active hours</p></article>
           </div>
         </div>
       </section>
@@ -881,83 +856,76 @@
         <div class="shell">
           <div class="section-heading">
             <p class="section-label">Your runtime</p>
-            <h2>One connection. Your choice of model.</h2>
+            <h2>Official APIs. Switch models anytime.</h2>
             <p class="section-description">
-              Connect OpenRouter, use OpenAI directly, or bring a custom compatible endpoint. Change the model without changing the curriculum or losing your learning state.
+              Connect OpenRouter, Google Gemini, Anthropic, OpenAI, or a custom OpenAI-compatible endpoint. Swap models per run or mid-session without changing your skills.
             </p>
           </div>
 
           <div class="split">
-            <section class="terminal" aria-label="Example WZD tutor terminal">
+            <section class="terminal" aria-label="Example WZD skills terminal">
               <div class="terminal-bar">
-                <span class="terminal-label">wzd · lesson 01</span>
-                <span class="terminal-status">openrouter</span>
+                <span class="terminal-label">wzd · skills agent</span>
+                <span class="terminal-status">multi-provider</span>
               </div>
               <div class="terminal-body">
-                <div><span class="prompt">you ›</span> why does my loop stop early?</div>
-                <div class="terminal-response">tutor › Let’s inspect the boundary before changing it.</div>
-                <div class="terminal-muted">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;What values does range(1, 5) produce?</div>
+                <div><span class="prompt">$</span> wzdsh skills sync</div>
+                <div class="terminal-muted">updated wzdlabs/wzd-skills [main] · skills ready</div>
                 <br>
-                <div><span class="prompt">you ›</span> 1, 2, 3, 4 — it excludes 5.</div>
-                <div class="terminal-response">tutor › Exactly. Update the boundary, then run the test again.</div>
-                <br>
-                <div class="terminal-muted">gate 01 · core iteration · evidence pending</div>
+                <div><span class="prompt">$</span> wzdsh run wzd-scan --profile gemini</div>
+                <div class="terminal-muted">▸ load_skill wzd-scan</div>
+                <div class="terminal-muted">▸ fetch_url https://example-store.com/products.json</div>
+                <div class="terminal-muted">▸ write_file ./market-map.md</div>
+                <div class="terminal-response">wzd › Draft saved to ./market-map.md with sourced quotes and price gaps.</div>
               </div>
             </section>
 
             <div class="forecast">
-              <span class="terminal-label">Model profile</span>
-              <h3>OpenRouter first. Portable always.</h3>
-              <p>Your API key stays in macOS Keychain or an environment variable—not in learner progress. Switch profiles from the terminal whenever you need.</p>
+              <span class="terminal-label">Model profiles</span>
+              <h3>Keys in Keychain. Portable always.</h3>
+              <p>API keys stay in macOS Keychain or environment variables—never in workspace drafts or repo config. Switch with wzdsh models use or /model.</p>
               <ul class="model-list" aria-label="Supported model profile types">
-                <li class="model active"><span>OpenRouter</span><span class="model-state">selected</span></li>
-                <li class="model"><span>Direct OpenAI</span><span class="model-state">available</span></li>
-                <li class="model"><span>Custom endpoint</span><span class="model-state">available</span></li>
-                <li class="model"><span>Managed WZD</span><span class="model-state">planned</span></li>
+                <li class="model active"><span>OpenRouter</span><span class="model-state">supported</span></li>
+                <li class="model"><span>Google Gemini API</span><span class="model-state">supported</span></li>
+                <li class="model"><span>Anthropic API</span><span class="model-state">supported</span></li>
+                <li class="model"><span>OpenAI &amp; Custom</span><span class="model-state">supported</span></li>
               </ul>
             </div>
           </div>
         </div>
       </section>
 
-      <section class="section" id="pace">
+      <section class="section" id="guardrails">
         <div class="shell">
           <div class="section-heading">
-            <p class="section-label">Your pace</p>
-            <h2>A forecast that learns how you learn.</h2>
+            <p class="section-label">Guardrails</p>
+            <h2>Built for agency operations.</h2>
             <p class="section-description">
-              WZD tracks active practice, mastery velocity, retries, hints, remediation, and weekly availability. It shows a range and confidence—not a fake graduation date.
+              Every tool call stays visible in the terminal, client outputs remain isolated in their workspace, and live mutations require human signoff.
             </p>
           </div>
 
           <div class="split">
             <div class="forecast">
-              <span class="terminal-label">Example progress</span>
-              <h3>Level 12.4 · Core Python</h3>
-              <p>The active-hour estimate narrows only after enough learning evidence exists. Weekly availability changes calendar time, never mastery.</p>
-              <div class="progress-track" aria-hidden="true"><div class="progress-fill"></div></div>
-              <div class="progress-meta"><span>0 · beginner</span><span>100 · job-ready</span></div>
+              <span class="terminal-label">CLI commands</span>
+              <h3>Fast setup from any terminal</h3>
+              <p>Manage models, sync skills, and run workflows with predictable subcommands and in-session slash controls.</p>
               <div class="estimate">
-                <span>Remaining effort<strong>690–1,080h</strong></span>
-                <span>At 10h / week<strong>69–108 weeks</strong></span>
-                <span>Confidence<strong>Low</strong></span>
+                <span>Models<strong>wzdsh models add</strong></span>
+                <span>Skills<strong>wzdsh skills sync</strong></span>
+                <span>Agent<strong>wzdsh run [skill]</strong></span>
               </div>
             </div>
             <div class="terminal">
               <div class="terminal-bar">
-                <span class="terminal-label">Gate policy</span>
-                <span class="terminal-status">evidence-based</span>
+                <span class="terminal-label">Approval policy</span>
+                <span class="terminal-status">enforced</span>
               </div>
               <div class="terminal-body">
-                <div class="terminal-muted">✓ terminal foundations</div>
-                <div class="terminal-muted">● core Python</div>
-                <div class="terminal-muted">○ problem solving <span class="terminal-response">locked</span></div>
-                <div class="terminal-muted">○ developer tooling <span class="terminal-response">locked</span></div>
-                <br>
-                <div class="terminal-response">Next gate requires:</div>
-                <div>&nbsp;&nbsp;assessment ≥ 80%</div>
-                <div>&nbsp;&nbsp;project tests passing</div>
-                <div>&nbsp;&nbsp;explanation in your own words</div>
+                <div class="terminal-muted">✓ read skills &amp; references (auto)</div>
+                <div class="terminal-muted">✓ read &amp; draft inside client workspace (auto)</div>
+                <div class="terminal-muted">✗ write inside shared wzd-skills repo (blocked)</div>
+                <div class="terminal-muted">● shell commands &amp; live mutations <span class="terminal-response">approval required</span></div>
               </div>
             </div>
           </div>
@@ -966,11 +934,11 @@
 
       <section class="closing">
         <div class="closing-inner">
-          <p class="kicker"><span class="kicker-dot" aria-hidden="true"></span>Building in public</p>
-          <h2>Your first Python prompt should not be “what should I learn?”</h2>
-          <p>WZD will know where you are, what you have proved, and the smallest useful challenge to put in front of you next.</p>
-          <button class="command-copy" type="button" data-copy-command="bunx wzdsh python" aria-label="Copy bunx wzdsh python to clipboard">
-            <span class="command-code"><span class="command-prompt" aria-hidden="true">$</span>bunx wzdsh python</span>
+          <p class="kicker"><span class="kicker-dot" aria-hidden="true"></span>WZD Labs</p>
+          <h2>Your skills. Your models. One terminal.</h2>
+          <p>Sync wzdlabs/wzd-skills, connect your preferred AI model API, and start running workflows in seconds.</p>
+          <button class="command-copy" type="button" data-copy-command="wzdsh models add" aria-label="Copy wzdsh models add to clipboard">
+            <span class="command-code"><span class="command-prompt" aria-hidden="true">$</span>wzdsh models add</span>
             <span class="copy-label" aria-live="polite">Copy</span>
           </button>
         </div>
@@ -979,7 +947,7 @@
 
     <footer class="footer">
       <div class="shell footer-inner">
-        <span>WZD.SH · A terminal tutor for learning Python deeply.</span>
+        <span>WZD.SH · Terminal agent powered by wzdlabs/wzd-skills.</span>
         <div class="footer-links">
           <a class="github-link" href="https://github.com/wzdlabs/wzdsh" aria-label="WZD on GitHub" title="GitHub">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 .7a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2.23c-3.22.7-3.9-1.37-3.9-1.37-.52-1.34-1.28-1.7-1.28-1.7-1.05-.72.08-.71.08-.71 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.57-.29-5.27-1.28-5.27-5.68 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.47.11-3.05 0 0 .97-.31 3.16 1.18a10.9 10.9 0 0 1 5.76 0c2.2-1.49 3.16-1.18 3.16-1.18.63 1.58.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.42-2.71 5.38-5.29 5.67.42.36.79 1.06.79 2.14v3.18c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .7Z"/></svg>

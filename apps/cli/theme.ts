@@ -28,7 +28,7 @@ export function createTerminalTheme(
   };
 }
 
-export function renderTutorContent(content: string, theme: TerminalTheme): string {
+export function renderAgentContent(content: string, theme: TerminalTheme): string {
   const codePattern = /```(?:[^\n`]*)\n?([\s\S]*?)```|`([^`\n]+)`/g;
   let rendered = "";
   let cursor = 0;

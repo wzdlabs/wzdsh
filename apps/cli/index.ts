@@ -1,236 +1,368 @@
 #!/usr/bin/env bun
 
 import { homedir } from "node:os";
-import { join } from "node:path";
+import { join, resolve } from "node:path";
 import { createInterface } from "node:readline/promises";
 import { stdin as input, stdout as output, stderr } from "node:process";
 import packageMetadata from "../../package.json" with { type: "json" };
 import {
-  FileLearnerRepository,
   FileModelProfileRepository,
-  TutorEngine,
+  loadSkillCatalog,
+  loadSkillDocument,
+  type AgentEvent,
+  type AgentEventSink,
+  type AgentUsage,
+  type ApprovalRequest,
   type ModelProfile,
-  type TutorEvent,
-  type TutorEventSink,
-} from "../../packages/tutor-core/src";
+  type SkillDocument,
+} from "../../packages/agent-core/src";
 import {
-  LocalPythonRunner,
-  OpenAICompatibleTutorAgent,
+  createProviderClient,
   PlatformSecretStore,
-} from "../../packages/tutor-runtime/src";
+  resolveSkillsLocation,
+  SkillsAgent,
+  syncSkillsRepo,
+} from "../../packages/agent-runtime/src";
 import { runModelsCommand } from "./model-commands";
-import { createTerminalTheme, renderTutorContent, type TerminalTheme } from "./theme";
+import { runSkillsCommand } from "./skills-commands";
+import { createTerminalTheme, renderAgentContent, type TerminalTheme } from "./theme";
 
 const wzdRoot = process.env.WZD_HOME?.trim() || join(homedir(), ".wzd");
-const learnerRoot = join(wzdRoot, "learners");
 const modelConfigPath = join(wzdRoot, "models.json");
 const theme = createTerminalTheme(output);
 
-const rootHelp = `WZD — tools for learning and building\n\nUsage:\n  wzdsh <command>\n\nCommands:\n  python    Start the guided Python tutor\n  models    Add, test, and select model APIs\n  help      Show this help\n  version   Show the installed version\n\nRun \"wzdsh python --help\" or \"wzdsh models --help\" for details.\n`;
+const rootHelp = `WZD — terminal agent powered by wzd-skills
 
-const pythonHelp = `WZD Learn — Python Tutor\n\nUsage:\n  wzdsh python [options]\n\nOptions:\n  --name <name>          Learner display name\n  --hours <number>       Available study hours per week\n  --learner-id <id>      Resume a specific learner profile\n  --help                 Show this help\n\nSession commands:\n  /lesson                Show the current lesson\n  /progress              Show level and time forecast\n  /run [code]            Run Python; omit code for multiline mode\n  /hint                   Ask for one progressive hint\n  /model                  Show the active model profile\n  /usage                  Show this session's token usage\n  /study <minutes>        Record active study time\n  /assess <score>         Record a preview assessment score\n  /help                   Show session commands\n  /quit                   Save and exit\n\nLearner progress is saved under ${learnerRoot}.\n`;
+Usage:
+  wzdsh <command>
+
+Commands:
+  run       Start the WZD agent or run a specific skill
+  chat      Start an interactive WZD agent session
+  skills    Sync, list, and inspect skills from wzdlabs/wzd-skills
+  models    Add, test, and switch AI model APIs (OpenRouter, Gemini, Anthropic, OpenAI, custom)
+  help      Show this help
+  version   Show the installed version
+
+Run "wzdsh run --help", "wzdsh skills --help", or "wzdsh models --help" for details.
+`;
+
+const runHelp = `WZD — Skills Agent
+
+Usage:
+  wzdsh run [skill] [prompt...] [options]
+  wzdsh chat [options]
+
+Options:
+  --skill <name>         Pre-load a skill (e.g. wzd-scan, wzd-meta-ads, wzd-email-audit)
+  --profile <id>         Use a specific saved model profile for this session
+  --model <slug>         Override the model slug for this session
+  --workspace <dir>      Client workspace directory (defaults to current directory)
+  --skills-dir <dir>     Override skills directory (defaults to WZD_SKILLS_DIR or ~/.wzd/skills)
+  --once                 Run the initial prompt once and exit
+  --yes                  Auto-approve shell commands in this run (use with care)
+  --help                 Show this help
+
+Session commands:
+  /skills                List available skills
+  /use <skill>           Activate a skill for the current session
+  /unuse                 Clear the active skill
+  /sync                  Pull latest wzdlabs/wzd-skills
+  /model [profile-id]    Show active model or switch profile live
+  /usage                 Show session token usage
+  /workspace             Show active workspace and skills directory
+  /clear                 Reset conversation history
+  /help                  Show session commands
+  /quit                  Exit
+`;
 
 class SessionUsage {
   inputTokens = 0;
   outputTokens = 0;
   totalTokens = 0;
 
-  add(usage: { inputTokens: number; outputTokens: number; totalTokens: number }): void {
+  add(usage: AgentUsage): void {
     this.inputTokens += usage.inputTokens;
     this.outputTokens += usage.outputTokens;
     this.totalTokens += usage.totalTokens;
   }
 }
 
-class TerminalEventSink implements TutorEventSink {
+class TerminalEventSink implements AgentEventSink {
   constructor(
     private readonly terminalTheme: TerminalTheme,
     private readonly usage: SessionUsage,
   ) {}
 
-  emit(event: TutorEvent): void {
-    if (event.type === "session_started") {
-      output.write(`\n${this.terminalTheme.primary(`Welcome, ${event.learner.displayName}.`)} Your first gate is ready.\n`);
+  emit(event: AgentEvent): void {
+    if (event.type === "status") {
+      output.write(`${this.terminalTheme.faint(event.message)}\n`);
       return;
     }
-    if (event.type === "progress_snapshot") {
-      const next = event.currentCompetencyId ?? "all gates complete";
-      const { forecast } = event;
-      output.write(
-        `${this.terminalTheme.primary(`Level ${forecast.level}/100`)} ${this.terminalTheme.faint(`· ${forecast.activeHours} active hours · next: ${next}`)}\n` +
-          `${this.terminalTheme.faint("Estimated remaining:")} ${forecast.estimatedRemainingHours.low}–${forecast.estimatedRemainingHours.high} hours ` +
-          `${this.terminalTheme.faint(`(${forecast.estimatedCalendarWeeks.low}–${forecast.estimatedCalendarWeeks.high} weeks at your pace)`)}\n`,
-      );
+    if (event.type === "tool_call") {
+      output.write(`${this.terminalTheme.faint(`▸ ${event.toolName}`)} ${this.terminalTheme.soft(event.summary)}\n`);
       return;
     }
-    if (event.type === "assessment_result") {
-      output.write(event.passed
-        ? `${this.terminalTheme.accent("passed")} ${event.competencyId} at ${event.score}%. The next gate is unlocked.\n`
-        : `${this.terminalTheme.soft("not yet")} ${event.competencyId} scored ${event.score}%. Passing score is ${event.passingScore}%.\n`);
-      return;
-    }
-    if (event.type === "gate_updated") {
-      output.write(`${this.terminalTheme.faint("gate")} ${event.competencyId} · ${event.status}\n`);
-      return;
-    }
-    if (event.type === "tutor_message") {
-      if (event.usage) this.usage.add(event.usage);
-      output.write(`${this.terminalTheme.soft("tutor ›")} ${renderTutorContent(event.content, this.terminalTheme)}\n`);
-      for (const action of event.suggestedActions) {
-        output.write(`        ${this.terminalTheme.faint(action)}\n`);
+    if (event.type === "tool_result") {
+      if (event.isError) {
+        output.write(`${this.terminalTheme.error(`✗ ${event.toolName}`)} ${this.terminalTheme.faint(event.summary)}\n`);
       }
       return;
     }
-    if (event.type === "code_result") {
-      if (event.stdout) output.write(`${event.stdout}${event.stdout.endsWith("\n") ? "" : "\n"}`);
-      if (event.stderr) output.write(this.terminalTheme.error(`${event.stderr}${event.stderr.endsWith("\n") ? "" : "\n"}`));
-      const state = event.timedOut ? "timed out" : event.outputLimitExceeded ? "output limit reached" : `exit ${event.exitCode}`;
-      output.write(`${this.terminalTheme.faint(`python · ${state} · ${event.durationMs}ms`)}\n`);
+    if (event.type === "approval_denied") {
+      output.write(`${this.terminalTheme.error("denied")} ${this.terminalTheme.faint(event.summary)}\n`);
       return;
     }
-    if (event.type === "session_closed") {
-      output.write(`${this.terminalTheme.faint("Session saved. See you next time.")}\n`);
-      return;
-    }
-    if (event.type === "error") {
-      output.write(`${this.terminalTheme.error(`error · ${event.code}`)} ${event.message}\n`);
+    if (event.type === "assistant_message") {
+      if (event.usage) this.usage.add(event.usage);
+      output.write(`\n${this.terminalTheme.accent("wzd ›")} ${renderAgentContent(event.content, this.terminalTheme)}\n`);
     }
   }
 }
 
-function argument(name: string): string | undefined {
-  const index = process.argv.indexOf(name);
-  return index >= 0 ? process.argv[index + 1] : undefined;
+async function resolveActiveProfile(
+  repository: FileModelProfileRepository,
+  requestedProfileId?: string,
+  modelOverride?: string,
+): Promise<ModelProfile> {
+  const config = await repository.load();
+  const profileId = requestedProfileId ?? config.activeProfileId;
+  const profile = config.profiles.find((item) => item.id === profileId);
+  if (!profile) {
+    if (requestedProfileId) {
+      throw new Error(`Model profile does not exist: ${requestedProfileId}`);
+    }
+    throw new Error("No model profile configured. Run `wzdsh models add` first.");
+  }
+  return modelOverride ? { ...profile, model: modelOverride } : profile;
 }
 
-function learnerIdFor(displayName: string): string {
-  const slug = displayName.toLowerCase().trim().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
-  return slug || "learner";
+function parseRunArgs(args: string[]): {
+  skillFlag?: string;
+  profileId?: string;
+  modelOverride?: string;
+  workspaceDir: string;
+  skillsDirOverride?: string;
+  once: boolean;
+  autoApprove: boolean;
+  positional: string[];
+} {
+  let skillFlag: string | undefined;
+  let profileId: string | undefined;
+  let modelOverride: string | undefined;
+  let workspaceDir = process.cwd();
+  let skillsDirOverride: string | undefined;
+  let once = false;
+  let autoApprove = false;
+  const positional: string[] = [];
+
+  for (let index = 0; index < args.length; index += 1) {
+    const arg = args[index]!;
+    if (arg === "--skill" && args[index + 1]) {
+      skillFlag = args[++index];
+    } else if (arg === "--profile" && args[index + 1]) {
+      profileId = args[++index];
+    } else if (arg === "--model" && args[index + 1]) {
+      modelOverride = args[++index];
+    } else if (arg === "--workspace" && args[index + 1]) {
+      workspaceDir = resolve(args[++index]!);
+    } else if (arg === "--skills-dir" && args[index + 1]) {
+      skillsDirOverride = args[++index];
+    } else if (arg === "--once") {
+      once = true;
+    } else if (arg === "--yes") {
+      autoApprove = true;
+    } else if (!arg.startsWith("--")) {
+      positional.push(arg);
+    }
+  }
+
+  return {
+    skillFlag,
+    profileId,
+    modelOverride,
+    workspaceDir,
+    skillsDirOverride,
+    once,
+    autoApprove,
+    positional,
+  };
 }
 
-function activeCompetencyId(learner: Awaited<ReturnType<FileLearnerRepository["load"]>>): string | undefined {
-  return learner?.competencies.find((item) => item.status === "learning" || item.status === "available")?.competencyId;
-}
-
-function activeProfile(config: Awaited<ReturnType<FileModelProfileRepository["load"]>>): ModelProfile | undefined {
-  return config.profiles.find((profile) => profile.id === config.activeProfileId);
-}
-
-function lesson(profile: ModelProfile | undefined): string {
-  const modelState = profile ? `${profile.displayName} · ${profile.model}` : "no model connected";
-  return [
-    `${theme.faint("WZD · LESSON 01")}    ${profile ? theme.accent("●") : theme.faint("○")} ${theme.faint(modelState)}`,
-    "",
-    theme.primary("Meet your Python workspace"),
-    theme.soft("Goal: understand the prompt, run a small Python statement, and use an error as evidence."),
-    "",
-    `${theme.faint("try")} ${theme.code('/run print("Hello, Python!")')}`,
-    `${theme.faint("then")} Ask the tutor what each part of that statement means.`,
-  ].join("\n");
-}
-
-async function runPythonTutor(): Promise<void> {
-  const readline = createInterface({ input, output });
-  const usage = new SessionUsage();
-  const events = new TerminalEventSink(theme, usage);
-  const repository = new FileLearnerRepository(learnerRoot);
+async function runAgentSession(rawArgs: string[]): Promise<void> {
+  const parsed = parseRunArgs(rawArgs);
   const modelRepository = new FileModelProfileRepository(modelConfigPath);
-  const modelConfig = await modelRepository.load();
-  const profile = activeProfile(modelConfig);
-  const tutorAgent = profile ? new OpenAICompatibleTutorAgent(profile, new PlatformSecretStore()) : undefined;
-  const engine = new TutorEngine({
-    repository,
-    events,
-    tutorAgent,
-    pythonRunner: new LocalPythonRunner(),
-  });
-  const displayName = argument("--name") ?? ((await readline.question("What should I call you? ")) || "Learner");
-  const weeklyHours = Number(argument("--hours") ?? ((await readline.question("How many hours can you study each week? [10] ")) || "10"));
-  if (!Number.isFinite(weeklyHours) || weeklyHours <= 0 || weeklyHours > 80) {
-    readline.close();
-    throw new Error("Study hours must be a number between 0 and 80.");
-  }
-  const learnerId = argument("--learner-id") ?? learnerIdFor(displayName);
-  const commandId = () => `cli-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+  const secrets = new PlatformSecretStore();
+  let profile = await resolveActiveProfile(modelRepository, parsed.profileId, parsed.modelOverride);
 
-  await engine.dispatch({ type: "start_session", commandId: commandId(), learnerId, displayName, weeklyHours });
-  output.write(`\n${lesson(profile)}\n`);
-  if (!profile) output.write(`\n${theme.faint("Connect an agent with")} ${theme.code("bunx wzdsh models add")}\n`);
-  output.write(`\n${theme.faint("Type /help for commands. Normal text goes to your tutor.")}\n`);
+  const skillsLocation = await resolveSkillsLocation({
+    wzdRoot,
+    overrideDir: parsed.skillsDirOverride,
+  });
+  const catalog = await loadSkillCatalog(skillsLocation.directory);
+
+  let selectedSkillName = parsed.skillFlag;
+  let promptParts = [...parsed.positional];
+  if (!selectedSkillName && promptParts.length > 0) {
+    const candidate = promptParts[0]!.toLowerCase();
+    if (catalog.some((skill) => skill.name.toLowerCase() === candidate)) {
+      selectedSkillName = promptParts.shift();
+    }
+  }
+
+  let activeSkill: SkillDocument | null = null;
+  if (selectedSkillName) {
+    activeSkill = await loadSkillDocument(skillsLocation.directory, selectedSkillName);
+  }
+
+  const initialPrompt = promptParts.join(" ").trim();
+  const usage = new SessionUsage();
+  const sink = new TerminalEventSink(theme, usage);
+  const readline = parsed.once ? null : createInterface({ input, output });
+
+  const approve = async (request: ApprovalRequest): Promise<boolean> => {
+    if (parsed.autoApprove) return true;
+    if (!readline || !input.isTTY) {
+      output.write(`${theme.error("approval required")} (pass --yes for non-interactive runs)\n`);
+      return false;
+    }
+    output.write(`\n${theme.accent("APPROVAL REQUIRED")} · ${theme.primary(request.toolName)}\n`);
+    output.write(`${theme.soft(request.details)}\n`);
+    const answer = (await readline.question(`${theme.primary("Approve? [y/N]:")} `)).trim().toLowerCase();
+    return answer === "y" || answer === "yes";
+  };
+
+  const agent = new SkillsAgent({
+    client: createProviderClient(profile, secrets),
+    workspaceDir: parsed.workspaceDir,
+    skillsDir: skillsLocation.directory,
+    activeSkill,
+    approve,
+    events: sink,
+  });
+
+  if (parsed.once) {
+    if (!initialPrompt) {
+      throw new Error("Pass a prompt when using --once, e.g. `wzdsh run wzd-scan \"Rielli\" --once`.");
+    }
+    await agent.send(initialPrompt);
+    return;
+  }
+
+  output.write(
+    `\n${theme.primary("WZD")} ${theme.faint(`v${packageMetadata.version}`)} ` +
+    `${theme.faint("·")} ${theme.accent(profile.id)} ${theme.faint(`(${profile.model})`)}\n` +
+    `${theme.faint("workspace")} ${theme.soft(parsed.workspaceDir)}\n` +
+    `${theme.faint("skills")}    ${theme.soft(`${catalog.length} loaded from ${skillsLocation.directory}`)}\n`,
+  );
+  if (activeSkill) {
+    output.write(`${theme.faint("active")}    ${theme.accent(activeSkill.name)}\n`);
+  }
+  if (catalog.length === 0) {
+    output.write(`${theme.faint("Tip:")} run ${theme.primary("wzdsh skills sync")} or ${theme.primary("/sync")} to pull wzdlabs/wzd-skills.\n`);
+  }
+  output.write(`${theme.faint("Type /help for commands. Normal text goes to the agent.")}\n`);
+
+  if (initialPrompt) {
+    await agent.send(initialPrompt);
+  }
 
   for (;;) {
+    const promptPrefix = agent.getActiveSkill()
+      ? `${theme.faint(`[${agent.getActiveSkill()!.name}]`)} ${theme.accent("you ›")} `
+      : `${theme.accent("you ›")} `;
+
     let line: string;
     try {
-      line = (await readline.question(`\n${theme.accent("you ›")} `)).trim();
+      line = (await readline!.question(`\n${promptPrefix}`)).trim();
     } catch (error) {
       if (error instanceof Error && "code" in error && error.code === "ERR_USE_AFTER_CLOSE") break;
       throw error;
     }
+
     if (!line) continue;
     if (line === "/quit" || line === "/exit") break;
     if (line === "/help") {
-      output.write(`\n${pythonHelp}`);
+      output.write(`\n${runHelp}`);
       continue;
     }
-    if (line === "/lesson") {
-      output.write(`\n${lesson(profile)}\n`);
+    if (line === "/skills") {
+      const currentCatalog = await loadSkillCatalog(skillsLocation.directory);
+      if (currentCatalog.length === 0) {
+        output.write(`${theme.faint("No skills found.")} Run ${theme.primary("/sync")} to pull wzdlabs/wzd-skills.\n`);
+      } else {
+        for (const skill of currentCatalog) {
+          const activeMarker = agent.getActiveSkill()?.name === skill.name ? theme.accent("●") : theme.faint("○");
+          output.write(`${activeMarker} ${theme.primary(skill.name)} ${theme.soft(`— ${skill.description}`)}\n`);
+        }
+      }
       continue;
     }
-    if (line === "/progress") {
-      await engine.dispatch({ type: "show_progress", commandId: commandId(), learnerId });
+    if (line === "/unuse") {
+      agent.clearSkill();
+      output.write(`${theme.soft("cleared")} active skill\n`);
       continue;
     }
-    if (line === "/model") {
-      output.write(profile
-        ? `${theme.accent("●")} ${profile.displayName} · ${profile.model}\n${theme.faint("Change it with bunx wzdsh models use <profile-id>, then restart this session.")}\n`
-        : `${theme.faint("No model connected.")} Run ${theme.primary("bunx wzdsh models add")} in another terminal.\n`);
+    if (line.startsWith("/use ")) {
+      const name = line.slice(5).trim();
+      try {
+        const loaded = await agent.activateSkill(name);
+        output.write(`${theme.accent("active")} ${loaded.name}\n`);
+      } catch (error) {
+        output.write(`${theme.error(error instanceof Error ? error.message : String(error))}\n`);
+      }
+      continue;
+    }
+    if (line === "/sync") {
+      try {
+        const result = await syncSkillsRepo({ wzdRoot, targetDir: parsed.skillsDirOverride });
+        output.write(`${theme.accent(result.action)} ${result.skills.length} skills (${result.commit ?? result.branch})\n`);
+      } catch (error) {
+        output.write(`${theme.error(error instanceof Error ? error.message : String(error))}\n`);
+      }
+      continue;
+    }
+    if (line === "/model" || line.startsWith("/model ")) {
+      const requested = line.slice(6).trim();
+      if (!requested) {
+        output.write(`${theme.accent("●")} ${profile.id} · ${profile.displayName} · ${profile.model}\n`);
+      } else {
+        try {
+          profile = await resolveActiveProfile(modelRepository, requested);
+          agent.setClient(createProviderClient(profile, secrets));
+          output.write(`${theme.accent("switched")} ${profile.id} · ${profile.model}\n`);
+        } catch (error) {
+          output.write(`${theme.error(error instanceof Error ? error.message : String(error))}\n`);
+        }
+      }
       continue;
     }
     if (line === "/usage") {
       output.write(`${theme.faint("SESSION USAGE")}\n${usage.inputTokens} input · ${usage.outputTokens} output · ${usage.totalTokens} total tokens\n`);
       continue;
     }
-
-    const learner = await repository.load(learnerId);
-    const competencyId = activeCompetencyId(learner);
-    const study = line.match(/^\/study\s+(\d+)$/);
-    if (study && competencyId) {
-      await engine.dispatch({ type: "record_activity", commandId: commandId(), learnerId, competencyId, minutes: Number(study[1]) });
+    if (line === "/workspace") {
+      output.write(`${theme.faint("workspace")} ${parsed.workspaceDir}\n${theme.faint("skills")}    ${skillsLocation.directory}\n`);
       continue;
     }
-    const assessment = line.match(/^\/assess\s+(\d+(?:\.\d+)?)$/);
-    if (assessment && competencyId) {
-      await engine.dispatch({ type: "submit_assessment", commandId: commandId(), learnerId, competencyId, score: Number(assessment[1]) });
-      continue;
-    }
-    if (line === "/hint" && competencyId) {
-      await engine.dispatch({ type: "request_hint", commandId: commandId(), learnerId, competencyId });
-      continue;
-    }
-    if (line === "/run" || line.startsWith("/run ")) {
-      const inlineCode = line.slice(4).trim();
-      const code = inlineCode || await readMultilineCode(readline);
-      await engine.dispatch({ type: "run_code", commandId: commandId(), learnerId, code });
+    if (line === "/clear") {
+      agent.clearHistory();
+      output.write(`${theme.soft("cleared")} conversation history\n`);
       continue;
     }
     if (line.startsWith("/")) {
-      output.write(`${theme.faint("Unknown command. Type /help to see the available commands.")}\n`);
+      output.write(`${theme.faint("Unknown command. Type /help to see available commands.")}\n`);
       continue;
     }
-    await engine.dispatch({ type: "learner_message", commandId: commandId(), learnerId, content: line });
-  }
-  await engine.dispatch({ type: "close_session", commandId: commandId(), learnerId });
-  readline.close();
-}
 
-async function readMultilineCode(readline: ReturnType<typeof createInterface>): Promise<string> {
-  output.write(`${theme.faint("Enter Python code. Type /end on its own line to run it.")}\n`);
-  const lines: string[] = [];
-  for (;;) {
-    const line = await readline.question(theme.faint("... "));
-    if (line.trim() === "/end") return lines.join("\n");
-    lines.push(line);
+    try {
+      await agent.send(line);
+    } catch (error) {
+      output.write(`${theme.error("Error:")} ${error instanceof Error ? error.message : String(error)}\n`);
+    }
   }
+
+  readline!.close();
 }
 
 async function main(): Promise<void> {
@@ -247,14 +379,20 @@ async function main(): Promise<void> {
     await runModelsCommand({ args: process.argv.slice(3), wzdRoot, input, output, errorOutput: stderr, theme });
     return;
   }
-  if (command === "python") {
-    if (process.argv.includes("--help") || process.argv.includes("-h")) {
-      output.write(pythonHelp);
-      return;
-    }
-    await runPythonTutor();
+  if (command === "skills") {
+    await runSkillsCommand({ args: process.argv.slice(3), wzdRoot, output, errorOutput: stderr, theme });
     return;
   }
+  if (command === "run" || command === "chat") {
+    const rest = process.argv.slice(3);
+    if (rest.includes("--help") || rest.includes("-h")) {
+      output.write(runHelp);
+      return;
+    }
+    await runAgentSession(rest);
+    return;
+  }
+
   stderr.write(`Unknown command: ${command}\n\n${rootHelp}`);
   process.exitCode = 1;
 }

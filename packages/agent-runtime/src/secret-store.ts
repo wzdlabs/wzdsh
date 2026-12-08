@@ -1,6 +1,6 @@
 import { execFile } from "node:child_process";
 import { promisify } from "node:util";
-import type { CredentialReference, SecretResolver } from "../../tutor-core/src";
+import type { CredentialReference, SecretResolver } from "../../agent-core/src";
 
 const executeFile = promisify(execFile);
 

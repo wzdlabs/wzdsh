@@ -14,11 +14,13 @@ export const CredentialReferenceSchema = z.discriminatedUnion("type", [
   z.object({ type: z.literal("managed") }).strict(),
 ]);
 
+export const ModelTransportSchema = z.enum(["openai-compatible", "anthropic", "gemini"]);
+
 export const ModelProfileSchema = z.object({
   id: z.string().min(1),
   displayName: z.string().min(1),
   source: z.enum(["local", "byok", "custom", "managed"]),
-  transport: z.enum(["openai-compatible", "anthropic"]),
+  transport: ModelTransportSchema,
   apiStyle: z.enum(["responses", "chat-completions"]).default("chat-completions"),
   model: z.string().min(1),
   baseUrl: z.string().url().optional(),
@@ -56,6 +58,7 @@ export const ModelProfileConfigSchema = z.object({
 });
 
 export type CredentialReference = z.infer<typeof CredentialReferenceSchema>;
+export type ModelTransport = z.infer<typeof ModelTransportSchema>;
 export type ModelProfile = z.infer<typeof ModelProfileSchema>;
 export type ModelProfileConfig = z.infer<typeof ModelProfileConfigSchema>;
 

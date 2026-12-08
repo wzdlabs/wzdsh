@@ -1,7 +1,8 @@
 {
   "name": "wzdsh",
-  "version": "0.2.1",
-  "description": "An agentic terminal tutor from Python beginner to job-ready backend developer.",
+  "version": "0.3.0",
+  "private": true,
+  "description": "WZD terminal agent powered by wzdlabs/wzd-skills.",
   "type": "module",
   "bin": {
     "wzdsh": "dist/cli.js",
@@ -12,7 +13,7 @@
     "README.md"
   ],
   "license": "UNLICENSED",
-  "homepage": "https://learn.wzd.sh",
+  "homepage": "https://wzd.sh",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/wzdlabs/wzdsh.git"
@@ -21,26 +22,22 @@
     "url": "https://github.com/wzdlabs/wzdsh/issues"
   },
   "keywords": [
-    "python",
-    "tutor",
-    "education",
-    "cli",
-    "learning"
+    "wzd",
+    "skills",
+    "agent",
+    "cli"
   ],
   "engines": {
     "bun": ">=1.2.0"
   },
-  "publishConfig": {
-    "access": "public"
-  },
   "scripts": {
-    "start": "bun apps/cli/index.ts python",
-    "dev": "bun --watch apps/cli/index.ts python",
+    "start": "bun apps/cli/index.ts run",
+    "dev": "bun --watch apps/cli/index.ts run",
     "build:cli": "bun build apps/cli/index.ts --target=bun --outfile dist/cli.js",
+    "build:binary": "bun build --compile apps/cli/index.ts --outfile dist/wzdsh",
     "check": "bun run typecheck && bun test",
     "typecheck": "tsc --noEmit",
-    "test": "bun test",
-    "prepack": "bun run check && bun run build:cli"
+    "test": "bun test"
   },
   "devDependencies": {
     "bun-types": "latest",

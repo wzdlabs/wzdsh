@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { mkdtemp, readFile, rm } from "node:fs/promises";
+import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
@@ -29,34 +29,47 @@ async function runCli(...args: string[]): Promise<{ exitCode: number; stdout: st
 }
 
 describe("WZD command router", () => {
-  test("shows the product commands at the root", async () => {
+  test("shows skills-agent commands at the root and removes legacy python tutor command", async () => {
     const result = await runCli("--help");
 
     expect(result.exitCode).toBe(0);
     expect(result.stdout).toContain("wzdsh <command>");
-    expect(result.stdout).toContain("python    Start the guided Python tutor");
-    expect(result.stdout).toContain("models    Add, test, and select model APIs");
+    expect(result.stdout).toContain("run       Start the WZD agent or run a specific skill");
+    expect(result.stdout).toContain("skills    Sync, list, and inspect skills from wzdlabs/wzd-skills");
+    expect(result.stdout).toContain("models    Add, test, and switch AI model APIs");
+    expect(result.stdout).not.toContain("python    Start the guided Python tutor");
   });
 
-  test("shows Python tutor options without starting a session", async () => {
-    const result = await runCli("python", "--help");
-
-    expect(result.exitCode).toBe(0);
-    expect(result.stdout).toContain("wzdsh python [options]");
-    expect(result.stdout).toContain("--learner-id <id>");
-  });
-
-  test("rejects unknown product commands", async () => {
-    const result = await runCli("javascript");
+  test("rejects the removed python command", async () => {
+    const result = await runCli("python");
 
     expect(result.exitCode).toBe(1);
-    expect(result.stderr).toContain("Unknown command: javascript");
+    expect(result.stderr).toContain("Unknown command: python");
   });
 
-  test("adds an OpenRouter profile without putting a raw secret in config", async () => {
+  test("adds Gemini and OpenRouter profiles without putting raw secrets in config", async () => {
     const directory = await mkdtemp(join(tmpdir(), "wzd-cli-models-"));
     try {
-      const result = await runCliWithEnvironment(
+      const gemini = await runCliWithEnvironment(
+        { WZD_HOME: directory, NO_COLOR: "1" },
+        "models",
+        "add",
+        "gemini",
+        "--id",
+        "gemini",
+        "--display-name",
+        "Google Gemini",
+        "--model",
+        "gemini-2.5-pro",
+        "--key-env",
+        "GEMINI_API_KEY",
+        "--skip-test",
+      );
+
+      expect(gemini.exitCode).toBe(0);
+      expect(gemini.stdout).toContain("selected Google Gemini · gemini-2.5-pro");
+
+      const openrouter = await runCliWithEnvironment(
         { WZD_HOME: directory, NO_COLOR: "1" },
         "models",
         "add",
@@ -66,31 +79,65 @@ describe("WZD command router", () => {
         "--display-name",
         "OpenRouter",
         "--model",
-        "openrouter/free",
+        "anthropic/claude-sonnet-4.5",
         "--key-env",
         "OPENROUTER_API_KEY",
         "--skip-test",
       );
+      expect(openrouter.exitCode).toBe(0);
 
-      expect(result.exitCode).toBe(0);
-      expect(result.stdout).toContain("selected OpenRouter · openrouter/free");
       const update = await runCliWithEnvironment(
         { WZD_HOME: directory, NO_COLOR: "1" },
         "models",
         "update",
-        "router",
+        "gemini",
         "--model",
-        "openai/example-model",
+        "gemini-2.5-flash",
       );
       expect(update.exitCode).toBe(0);
-      expect(update.stdout).toContain("updated router · openai/example-model");
+      expect(update.stdout).toContain("updated gemini · gemini-2.5-flash");
+
       const config = await readFile(join(directory, "models.json"), "utf8");
-      expect(config).toContain('"activeProfileId": "router"');
-      expect(config).toContain('"variable": "OPENROUTER_API_KEY"');
-      expect(config).toContain('"model": "openai/example-model"');
-      expect(config).not.toContain("sk-or-");
+      expect(config).toContain('"transport": "gemini"');
+      expect(config).toContain('"variable": "GEMINI_API_KEY"');
+      expect(config).toContain('"model": "gemini-2.5-flash"');
+      expect(config).not.toContain("AIza");
     } finally {
       await rm(directory, { recursive: true, force: true });
+    }
+  });
+
+  test("lists, shows, links, and unlinks skills from an independent skills directory", async () => {
+    const root = await mkdtemp(join(tmpdir(), "wzd-cli-skills-"));
+    const wzdHome = join(root, "wzd-home");
+    const skillsRepo = join(root, "wzd-skills");
+    try {
+      await mkdir(join(skillsRepo, "wzd-scan"), { recursive: true });
+      await writeFile(
+        join(skillsRepo, "wzd-scan", "SKILL.md"),
+        "---\nname: wzd-scan\ndescription: Fast market research.\n---\n# WZD Scan\n",
+      );
+
+      const link = await runCliWithEnvironment({ WZD_HOME: wzdHome, NO_COLOR: "1" }, "skills", "link", skillsRepo);
+      expect(link.exitCode).toBe(0);
+      expect(link.stdout).toContain("linked");
+      expect(link.stdout).toContain("1 skills discovered");
+
+      const list = await runCliWithEnvironment({ WZD_HOME: wzdHome, NO_COLOR: "1" }, "skills", "list");
+      expect(list.exitCode).toBe(0);
+      expect(list.stdout).toContain("wzd-scan");
+      expect(list.stdout).toContain("Fast market research.");
+
+      const show = await runCliWithEnvironment({ WZD_HOME: wzdHome, NO_COLOR: "1" }, "skills", "show", "wzd-scan");
+      expect(show.exitCode).toBe(0);
+      expect(show.stdout).toContain("wzd-scan");
+      expect(show.stdout).toContain("SKILL.md");
+
+      const unlink = await runCliWithEnvironment({ WZD_HOME: wzdHome, NO_COLOR: "1" }, "skills", "unlink");
+      expect(unlink.exitCode).toBe(0);
+      expect(unlink.stdout).toContain("unlinked");
+    } finally {
+      await rm(root, { recursive: true, force: true });
     }
   });
 });
