@@ -170,6 +170,7 @@ const promptInput = document.getElementById("promptInput") as HTMLTextAreaElemen
 const sendBtn = document.getElementById("sendBtn") as HTMLButtonElement;
 const workspaceGrid = document.getElementById("workspaceGrid")!;
 const toggleBrowserBtn = document.getElementById("toggleBrowserBtn") as HTMLButtonElement;
+const browserResizer = document.getElementById("browserResizer")!;
 const browserView = document.getElementById("browserView") as WebviewElement;
 const browserUrlInput = document.getElementById("browserUrl") as HTMLInputElement;
 
@@ -680,6 +681,53 @@ connectorForm.addEventListener("submit", async (event) => {
   renderState(await window.wzd.addConnector({ id, name, command, args, approval }));
   connectorForm.reset();
   connectorForm.classList.remove("open");
+});
+
+const DEFAULT_BROWSER_WIDTH = 500;
+const savedBrowserWidth = Number(window.localStorage.getItem("wzd_browser_width"));
+if (Number.isFinite(savedBrowserWidth) && savedBrowserWidth >= 320) {
+  workspaceGrid.style.setProperty("--browser-width", `${savedBrowserWidth}px`);
+}
+
+function clampBrowserWidth(desired: number): number {
+  const maxAllowed = Math.max(360, window.innerWidth - 268 - 340 - 6);
+  return Math.round(Math.min(Math.max(desired, 320), maxAllowed));
+}
+
+browserResizer.addEventListener("mousedown", (event) => {
+  event.preventDefault();
+  document.body.classList.add("resizing");
+
+  const onMouseMove = (moveEvent: MouseEvent) => {
+    const nextWidth = clampBrowserWidth(window.innerWidth - moveEvent.clientX);
+    workspaceGrid.style.setProperty("--browser-width", `${nextWidth}px`);
+  };
+
+  const onMouseUp = () => {
+    document.body.classList.remove("resizing");
+    window.removeEventListener("mousemove", onMouseMove);
+    window.removeEventListener("mouseup", onMouseUp);
+    const current = parseInt(getComputedStyle(workspaceGrid).getPropertyValue("--browser-width"), 10);
+    if (Number.isFinite(current)) {
+      window.localStorage.setItem("wzd_browser_width", String(current));
+    }
+  };
+
+  window.addEventListener("mousemove", onMouseMove);
+  window.addEventListener("mouseup", onMouseUp);
+});
+
+browserResizer.addEventListener("dblclick", () => {
+  const reset = clampBrowserWidth(DEFAULT_BROWSER_WIDTH);
+  workspaceGrid.style.setProperty("--browser-width", `${reset}px`);
+  window.localStorage.setItem("wzd_browser_width", String(reset));
+});
+
+window.addEventListener("resize", () => {
+  const current = parseInt(getComputedStyle(workspaceGrid).getPropertyValue("--browser-width"), 10);
+  if (Number.isFinite(current)) {
+    workspaceGrid.style.setProperty("--browser-width", `${clampBrowserWidth(current)}px`);
+  }
 });
 
 toggleBrowserBtn.addEventListener("click", () => {

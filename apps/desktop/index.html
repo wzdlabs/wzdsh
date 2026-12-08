@@ -136,12 +136,52 @@
         margin-left: 4px;
       }
       .workspace-grid {
+        --browser-width: 500px;
         display: grid;
-        grid-template-columns: 280px 1fr 0px;
+        grid-template-columns: 280px 1fr 0px 0px;
         min-height: 0;
       }
       .workspace-grid.browser-open {
-        grid-template-columns: 268px 1fr 490px;
+        grid-template-columns: 268px minmax(340px, 1fr) 6px var(--browser-width);
+      }
+      .browser-resizer {
+        display: none;
+        position: relative;
+        cursor: col-resize;
+        background: var(--line);
+        transition: background 120ms ease;
+        user-select: none;
+      }
+      .workspace-grid.browser-open .browser-resizer {
+        display: block;
+      }
+      .browser-resizer::after {
+        content: "";
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        width: 2px;
+        height: 36px;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.18);
+        transition: background 120ms ease, height 120ms ease;
+      }
+      .browser-resizer:hover,
+      body.resizing .browser-resizer {
+        background: var(--accent);
+      }
+      .browser-resizer:hover::after,
+      body.resizing .browser-resizer::after {
+        background: #ffffff;
+        height: 48px;
+      }
+      body.resizing {
+        cursor: col-resize !important;
+        user-select: none;
+      }
+      body.resizing webview {
+        pointer-events: none;
       }
       .sidebar {
         border-right: 1px solid var(--line);
@@ -792,6 +832,8 @@
             </div>
           </div>
         </main>
+
+        <div id="browserResizer" class="browser-resizer" role="separator" aria-orientation="vertical" aria-label="Resize browser pane" title="Drag to resize browser pane (double-click to reset)"></div>
 
         <section class="browser-pane" aria-label="Embedded browser">
           <div class="browser-bar">
