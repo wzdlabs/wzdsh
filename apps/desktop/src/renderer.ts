@@ -113,21 +113,20 @@ declare global {
 }
 
 const ICONS = {
-  search: `<svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>`,
-  mail: `<svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>`,
-  target: `<svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>`,
-  layers: `<svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>`,
-  globe: `<svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>`,
-  image: `<svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>`,
-  file: `<svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>`,
-  terminal: `<svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg>`,
-  plug: `<svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22v-5"/><path d="M9 8V2"/><path d="M15 8V2"/><path d="M18 8v5a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4V8Z"/></svg>`,
-  shield: `<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>`,
-  sparkles: `<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3Z"/></svg>`,
+  search: `<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>`,
+  mail: `<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>`,
+  target: `<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>`,
+  layers: `<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>`,
+  globe: `<svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>`,
+  image: `<svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>`,
+  file: `<svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>`,
+  terminal: `<svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg>`,
+  plug: `<svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22v-5"/><path d="M9 8V2"/><path d="M15 8V2"/><path d="M18 8v5a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4V8Z"/></svg>`,
+  shield: `<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>`,
+  sparkles: `<svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3Z"/></svg>`,
   check: `<svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>`,
   x: `<svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>`,
-  power: `<svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18.36 6.64a9 9 0 1 1-12.73 0"/><line x1="12" y1="2" x2="12" y2="12"/></svg>`,
-  trash: `<svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/></svg>`,
+  trash: `<svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/></svg>`,
   alert: `<svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>`,
 };
 
@@ -146,6 +145,12 @@ function formatSkillLabel(name: string): string {
     .filter(Boolean)
     .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
     .join(" ");
+}
+
+function shortFolderName(path: string | null): string {
+  if (!path) return "None";
+  const parts = path.split(/[/\\]+/).filter(Boolean);
+  return parts[parts.length - 1] ?? path;
 }
 
 function skillIcon(name: string): string {
@@ -168,12 +173,16 @@ function toolIcon(toolName: string): string {
 const modelSelect = document.getElementById("modelSelect") as HTMLSelectElement;
 const usageLabel = document.getElementById("usageLabel")!;
 const skillList = document.getElementById("skillList")!;
-const workspacePathEl = document.getElementById("workspacePath")!;
-const assetsPathEl = document.getElementById("assetsPath")!;
+const workspaceShortEl = document.getElementById("workspaceShort")!;
+const assetsShortEl = document.getElementById("assetsShort")!;
 const connectorList = document.getElementById("connectorList")!;
 const connectorForm = document.getElementById("connectorForm") as HTMLFormElement;
+const railConnectorsBtn = document.getElementById("railConnectorsBtn") as HTMLButtonElement;
 const chatPane = document.getElementById("chatPane")!;
+const paneTitle = document.getElementById("paneTitle")!;
+const paneSub = document.getElementById("paneSub")!;
 const messagesEl = document.getElementById("messages")!;
+const contextPanel = document.getElementById("contextPanel")!;
 const attachmentStrip = document.getElementById("attachmentStrip")!;
 const promptInput = document.getElementById("promptInput") as HTMLTextAreaElement;
 const sendBtn = document.getElementById("sendBtn") as HTMLButtonElement;
@@ -183,6 +192,12 @@ const toggleBrowserBtn = document.getElementById("toggleBrowserBtn") as HTMLButt
 const browserResizer = document.getElementById("browserResizer")!;
 const browserView = document.getElementById("browserView") as WebviewElement;
 const browserUrlInput = document.getElementById("browserUrl") as HTMLInputElement;
+
+const ctxSkill = document.getElementById("ctxSkill")!;
+const ctxWorkspace = document.getElementById("ctxWorkspace")!;
+const ctxAssets = document.getElementById("ctxAssets")!;
+const ctxSkillsDir = document.getElementById("ctxSkillsDir")!;
+const ctxMcpCount = document.getElementById("ctxMcpCount")!;
 
 const modelsModal = document.getElementById("modelsModal")!;
 const savedModelsList = document.getElementById("savedModelsList")!;
@@ -202,33 +217,34 @@ let totalTokens = 0;
 let sending = false;
 let hasConversation = false;
 
+function updatePaneHeader(): void {
+  const active = currentState?.skills.find((item) => item.name === currentState?.activeSkill);
+  if (active) {
+    paneTitle.textContent = formatSkillLabel(active.name);
+    paneSub.textContent = active.description;
+  } else {
+    paneTitle.textContent = "Workspace";
+    paneSub.textContent = "Select a skill on the left or start a conversation below.";
+  }
+}
+
 function renderWelcome(): void {
   if (hasConversation) return;
-  const activeSkill = currentState?.activeSkill;
-  const heading = activeSkill ? `Ready for ${formatSkillLabel(activeSkill)}` : "What are we working on today?";
-  const subtitle = activeSkill
-    ? "Your active skill is loaded. Drop visuals here, pick a client folder on the left, or open the Browser pane."
-    : "Choose a skill in the sidebar, pick your client workspace, or attach product visuals to start drafting.";
-
   messagesEl.innerHTML = `
     <div class="welcome">
-      <div class="welcome-badge">${ICONS.sparkles}</div>
-      <div>
-        <h1>${escapeHtml(heading)}</h1>
-        <p>${escapeHtml(subtitle)}</p>
-      </div>
+      <p>Choose a skill in the sidebar, pick a client folder, drop visual assets directly into this window, or open the Browser pane.</p>
       <div class="starter-grid">
         <button class="starter-card" type="button" data-starter="folder">
-          <strong>Pick Client Folder</strong>
-          <span>Choose where drafts &amp; briefs save on your Mac</span>
+          <strong>Client Folder</strong>
+          <span>Choose where drafts and reports save</span>
         </button>
         <button class="starter-card" type="button" data-starter="assets">
-          <strong>Mount Brand Assets</strong>
-          <span>Connect Google Drive or creatives read-only</span>
+          <strong>Brand Assets</strong>
+          <span>Mount Google Drive or creatives read-only</span>
         </button>
         <button class="starter-card" type="button" data-starter="browser">
-          <strong>Open Live Browser</strong>
-          <span>Inspect Klaviyo, Meta Ads, or Notion side by side</span>
+          <strong>Live Browser</strong>
+          <span>Review Klaviyo, Meta Ads, or Notion side by side</span>
         </button>
       </div>
     </div>
@@ -257,15 +273,15 @@ function clearWelcomeIfNeeded(): void {
 function renderSavedModels(state: AppState): void {
   savedModelsList.innerHTML = "";
   if (state.profiles.length === 0) {
-    savedModelsList.innerHTML = `<div class="skill-desc">No AI models connected yet. Add one below to get started.</div>`;
+    savedModelsList.innerHTML = `<div style="font-size:12px;color:var(--faint);">No AI models connected yet. Add one below to get started.</div>`;
     return;
   }
   for (const profile of state.profiles) {
     const row = document.createElement("div");
     row.className = `saved-model-row${profile.id === state.activeProfileId ? " active" : ""}`;
     row.innerHTML =
-      `<div><div class="skill-name">${escapeHtml(profile.displayName)} <span style="color:var(--faint);font-weight:400;">(${escapeHtml(profile.id)})</span></div>` +
-      `<div class="skill-desc">${escapeHtml(profile.model)} · ${escapeHtml(profile.transport)}</div></div>`;
+      `<div><div style="font-weight:500;font-size:13px;">${escapeHtml(profile.displayName)} <span style="color:var(--faint);font-weight:400;">(${escapeHtml(profile.id)})</span></div>` +
+      `<div style="font-size:11.5px;color:var(--faint);margin-top:2px;">${escapeHtml(profile.model)} · ${escapeHtml(profile.transport)}</div></div>`;
 
     const actions = document.createElement("div");
     actions.className = "section-actions";
@@ -308,6 +324,7 @@ function setFormStatus(message: string, kind: "ok" | "error" | "" = ""): void {
 
 function renderState(state: AppState): void {
   currentState = state;
+  updatePaneHeader();
 
   modelSelect.innerHTML = "";
   if (state.profiles.length === 0) {
@@ -326,25 +343,31 @@ function renderState(state: AppState): void {
 
   renderSavedModels(state);
 
-  workspacePathEl.textContent = state.workspaceDir;
-  assetsPathEl.textContent = state.assetsDir ?? "None mounted (Google Drive / creatives)";
+  workspaceShortEl.textContent = shortFolderName(state.workspaceDir);
+  assetsShortEl.textContent = shortFolderName(state.assetsDir);
+  ctxSkill.textContent = state.activeSkill ? formatSkillLabel(state.activeSkill) : "None";
+  ctxWorkspace.textContent = state.workspaceDir;
+  ctxAssets.textContent = state.assetsDir ?? "None mounted";
+  ctxSkillsDir.textContent = state.skillsDir;
+  ctxMcpCount.textContent = String(state.mcpToolCount);
 
   skillList.innerHTML = "";
   if (state.skills.length === 0) {
     const empty = document.createElement("div");
-    empty.className = "skill-desc";
-    empty.textContent = "No skills loaded yet. Click Link to choose a local folder or Sync to pull from GitHub.";
+    empty.className = "expanded-only";
+    empty.style.cssText = "font-size:12px;color:var(--faint);padding:4px 9px;";
+    empty.textContent = "No skills loaded";
     skillList.append(empty);
   } else {
     for (const skill of state.skills) {
       const label = formatSkillLabel(skill.name);
       const btn = document.createElement("button");
       btn.type = "button";
-      btn.className = `skill-item${state.activeSkill === skill.name ? " active" : ""}`;
+      btn.className = `nav-row${state.activeSkill === skill.name ? " active" : ""}`;
       btn.title = `${label} — ${skill.description}`;
       btn.innerHTML =
-        `<div class="skill-head"><span class="skill-icon">${skillIcon(skill.name)}</span><div class="skill-name">${escapeHtml(label)}</div></div>` +
-        `<div class="skill-desc">${escapeHtml(skill.description.slice(0, 88))}</div>`;
+        `<span class="row-icon">${skillIcon(skill.name)}</span>` +
+        `<span class="row-label">${escapeHtml(label)}</span>`;
       btn.addEventListener("click", async () => {
         const next = state.activeSkill === skill.name ? null : skill.name;
         renderState(await window.wzd.selectSkill(next));
@@ -356,38 +379,35 @@ function renderState(state: AppState): void {
   connectorList.innerHTML = "";
   if (state.connectors.length === 0) {
     const empty = document.createElement("div");
-    empty.className = "skill-desc";
-    empty.textContent = "No MCP connectors yet (Notion, Drive, Slack, Klaviyo).";
+    empty.className = "expanded-only";
+    empty.style.cssText = "font-size:12px;color:var(--faint);padding:4px 9px;";
+    empty.textContent = "None connected";
     connectorList.append(empty);
   } else {
     for (const conn of state.connectors) {
       const row = document.createElement("div");
       row.className = "connector-item";
-      row.innerHTML = `<div><div class="skill-name">${escapeHtml(conn.name)}</div><div class="skill-desc">${escapeHtml(conn.id)} · ${conn.approval}</div></div>`;
-      const actions = document.createElement("div");
-      actions.className = "section-actions";
+      row.innerHTML = `<span class="status-dot${conn.enabled ? " on" : ""}"></span><span class="connector-name">${escapeHtml(conn.name)}</span>`;
 
       const toggleBtn = document.createElement("button");
       toggleBtn.type = "button";
-      toggleBtn.className = "mini-btn";
-      toggleBtn.title = conn.enabled ? "Disable connector" : "Enable connector";
-      toggleBtn.innerHTML = `${ICONS.power}<span>${conn.enabled ? "On" : "Off"}</span>`;
-      if (conn.enabled) toggleBtn.style.color = "var(--ok)";
+      toggleBtn.className = "ghost-icon";
+      toggleBtn.title = conn.enabled ? "Disable" : "Enable";
+      toggleBtn.innerHTML = conn.enabled ? ICONS.check : ICONS.x;
       toggleBtn.addEventListener("click", async () => {
         renderState(await window.wzd.toggleConnector(conn.id, !conn.enabled));
       });
 
       const removeBtn = document.createElement("button");
       removeBtn.type = "button";
-      removeBtn.className = "mini-btn";
-      removeBtn.title = "Remove connector";
+      removeBtn.className = "ghost-icon";
+      removeBtn.title = "Remove";
       removeBtn.innerHTML = ICONS.trash;
       removeBtn.addEventListener("click", async () => {
         renderState(await window.wzd.removeConnector(conn.id));
       });
 
-      actions.append(toggleBtn, removeBtn);
-      row.append(actions);
+      row.append(toggleBtn, removeBtn);
       connectorList.append(row);
     }
   }
@@ -403,7 +423,7 @@ function renderAttachments(): void {
     chip.innerHTML = `${ICONS.image}<span>${escapeHtml(img.label ?? `image-${index + 1}`)}</span>`;
     const remove = document.createElement("button");
     remove.type = "button";
-    remove.className = "mini-btn";
+    remove.className = "ghost-icon";
     remove.innerHTML = ICONS.x;
     remove.addEventListener("click", () => {
       pendingImages.splice(index, 1);
@@ -421,12 +441,7 @@ function appendUserMessage(text: string, images: ImageAttachment[]): void {
   el.textContent = text;
   if (images.length > 0) {
     const note = document.createElement("div");
-    note.style.fontSize = "11px";
-    note.style.color = "#6f8fe8";
-    note.style.marginTop = "6px";
-    note.style.display = "inline-flex";
-    note.style.alignItems = "center";
-    note.style.gap = "5px";
+    note.style.cssText = "font-size:11px;color:var(--soft);margin-top:6px;display:inline-flex;align-items:center;gap:5px;";
     note.innerHTML = `${ICONS.image}<span>${escapeHtml(images.map((item) => item.label ?? "image").join(", "))}</span>`;
     el.append(note);
   }
@@ -477,6 +492,7 @@ async function handleSend(): Promise<void> {
   const text = promptInput.value.trim();
   if (!text && pendingImages.length === 0) return;
 
+  switchViewTab("chat");
   const images = [...pendingImages];
   pendingImages = [];
   renderAttachments();
@@ -494,6 +510,21 @@ async function handleSend(): Promise<void> {
     sendBtn.disabled = false;
   }
 }
+
+function switchViewTab(tab: "chat" | "context"): void {
+  document.querySelectorAll("[data-view-tab]").forEach((btn) => {
+    btn.classList.toggle("active", (btn as HTMLElement).dataset.viewTab === tab);
+  });
+  messagesEl.classList.toggle("hidden", tab !== "chat");
+  contextPanel.classList.toggle("visible", tab === "context");
+}
+
+document.querySelectorAll("[data-view-tab]").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    const tab = (btn as HTMLElement).dataset.viewTab === "context" ? "context" : "chat";
+    switchViewTab(tab);
+  });
+});
 
 window.wzd.onEvent((event) => {
   if (event.type === "tool_call") {
@@ -517,7 +548,7 @@ window.wzd.onApprovalRequest((request) => {
   clearWelcomeIfNeeded();
   const card = document.createElement("div");
   card.className = "approval-card";
-  card.innerHTML = `<div class="approval-head">${ICONS.shield}<span>APPROVAL REQUIRED · ${escapeHtml(request.toolName)}</span></div><pre>${escapeHtml(request.details)}</pre>`;
+  card.innerHTML = `<div class="approval-head">${ICONS.shield}<span>Approval required · ${escapeHtml(request.toolName)}</span></div><pre>${escapeHtml(request.details)}</pre>`;
   const actions = document.createElement("div");
   actions.className = "approval-actions";
 
@@ -534,7 +565,7 @@ window.wzd.onApprovalRequest((request) => {
   const finish = (approved: boolean) => {
     approveBtn.disabled = true;
     denyBtn.disabled = true;
-    actions.innerHTML = `<span style="display:inline-flex;align-items:center;gap:5px;font-size:11px;color:${approved ? "var(--ok)" : "var(--error)"};">${approved ? ICONS.check : ICONS.x}${approved ? "Approved" : "Denied"}</span>`;
+    actions.innerHTML = `<span style="display:inline-flex;align-items:center;gap:5px;font-size:11.5px;color:${approved ? "var(--ok)" : "#fca5a5"};">${approved ? ICONS.check : ICONS.x}${approved ? "Approved" : "Denied"}</span>`;
     window.wzd.respondApproval(request.requestId, approved);
   };
 
@@ -594,9 +625,7 @@ chatPane.addEventListener("drop", async (event) => {
       reader.onload = () => resolve(String(reader.result ?? "").split(",")[1] ?? "");
       reader.readAsDataURL(file);
     });
-    if (base64) {
-      pendingImages.push({ mimeType: file.type, base64, label: file.name });
-    }
+    if (base64) pendingImages.push({ mimeType: file.type, base64, label: file.name });
   }
   renderAttachments();
 });
@@ -652,23 +681,16 @@ document.getElementById("syncSkillsBtn")!.addEventListener("click", async () => 
   try {
     const { state } = await window.wzd.syncSkills();
     renderState(state);
-    appendToolPill(ICONS.check, "Synced wzdlabs/wzd-skills");
+    appendToolPill(ICONS.check, "Synced skills");
   } catch (error) {
     appendToolPill(ICONS.alert, `Sync failed: ${error instanceof Error ? error.message : String(error)}`, true);
   }
 });
-document.getElementById("openWorkspaceBtn")!.addEventListener("click", () => {
-  void window.wzd.openFolder("workspace");
-});
-document.getElementById("pickWorkspaceBtn")!.addEventListener("click", async () => {
-  renderState(await window.wzd.pickFolder("workspace"));
-});
-document.getElementById("pickAssetsBtn")!.addEventListener("click", async () => {
-  renderState(await window.wzd.pickFolder("assets"));
-});
-document.getElementById("clearAssetsBtn")!.addEventListener("click", async () => {
-  renderState(await window.wzd.clearAssets());
-});
+document.getElementById("openWorkspaceBtn")!.addEventListener("click", () => void window.wzd.openFolder("workspace"));
+document.getElementById("ctxOpenWorkspace")!.addEventListener("click", () => void window.wzd.openFolder("workspace"));
+document.getElementById("ctxClearAssets")!.addEventListener("click", async () => renderState(await window.wzd.clearAssets()));
+document.getElementById("pickWorkspaceBtn")!.addEventListener("click", async () => renderState(await window.wzd.pickFolder("workspace")));
+document.getElementById("pickAssetsBtn")!.addEventListener("click", async () => renderState(await window.wzd.pickFolder("assets")));
 document.getElementById("attachImageBtn")!.addEventListener("click", async () => {
   const picked = await window.wzd.pickImages();
   pendingImages.push(...picked);
@@ -677,6 +699,7 @@ document.getElementById("attachImageBtn")!.addEventListener("click", async () =>
 document.getElementById("clearChatBtn")!.addEventListener("click", async () => {
   await window.wzd.clearHistory();
   hasConversation = false;
+  switchViewTab("chat");
   renderWelcome();
 });
 document.getElementById("toggleConnectorFormBtn")!.addEventListener("click", () => {
@@ -695,8 +718,10 @@ connectorForm.addEventListener("submit", async (event) => {
   connectorForm.classList.remove("open");
 });
 
+// Collapsible left sidebar (expanded <-> icon-only rail)
 function setSidebarCollapsed(collapsed: boolean): void {
   workspaceGrid.classList.toggle("sidebar-collapsed", collapsed);
+  railConnectorsBtn.style.display = collapsed ? "flex" : "none";
   window.localStorage.setItem("wzd_sidebar_collapsed", collapsed ? "1" : "0");
   const current = parseInt(getComputedStyle(workspaceGrid).getPropertyValue("--browser-width"), 10);
   if (Number.isFinite(current)) {
@@ -705,33 +730,18 @@ function setSidebarCollapsed(collapsed: boolean): void {
 }
 
 if (window.localStorage.getItem("wzd_sidebar_collapsed") === "1") {
-  workspaceGrid.classList.add("sidebar-collapsed");
+  setSidebarCollapsed(true);
 }
 
 toggleSidebarBtn.addEventListener("click", () => {
   setSidebarCollapsed(!workspaceGrid.classList.contains("sidebar-collapsed"));
 });
-
-document.getElementById("railWorkspaceBtn")!.addEventListener("click", async () => {
-  renderState(await window.wzd.pickFolder("workspace"));
-});
-document.getElementById("railAssetsBtn")!.addEventListener("click", async () => {
-  renderState(await window.wzd.pickFolder("assets"));
-});
-document.getElementById("railConnectorsBtn")!.addEventListener("click", () => {
+railConnectorsBtn.addEventListener("click", () => {
   setSidebarCollapsed(false);
   connectorForm.classList.add("open");
 });
-document.getElementById("railSyncBtn")!.addEventListener("click", async () => {
-  try {
-    const { state } = await window.wzd.syncSkills();
-    renderState(state);
-    appendToolPill(ICONS.check, "Synced skills");
-  } catch (error) {
-    appendToolPill(ICONS.alert, `Sync failed: ${error instanceof Error ? error.message : String(error)}`, true);
-  }
-});
 
+// Draggable browser pane resizer
 const DEFAULT_BROWSER_WIDTH = 500;
 const savedBrowserWidth = Number(window.localStorage.getItem("wzd_browser_width"));
 if (Number.isFinite(savedBrowserWidth) && savedBrowserWidth >= 320) {
@@ -739,8 +749,8 @@ if (Number.isFinite(savedBrowserWidth) && savedBrowserWidth >= 320) {
 }
 
 function clampBrowserWidth(desired: number): number {
-  const sidebarWidth = workspaceGrid.classList.contains("sidebar-collapsed") ? 58 : 268;
-  const maxAllowed = Math.max(360, window.innerWidth - sidebarWidth - 320 - 6);
+  const sidebarWidth = workspaceGrid.classList.contains("sidebar-collapsed") ? 54 : 224;
+  const maxAllowed = Math.max(360, window.innerWidth - sidebarWidth - 320 - 5);
   return Math.round(Math.min(Math.max(desired, 320), maxAllowed));
 }
 
