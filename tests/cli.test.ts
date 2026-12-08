@@ -34,9 +34,10 @@ describe("WZD command router", () => {
 
     expect(result.exitCode).toBe(0);
     expect(result.stdout).toContain("wzdsh <command>");
-    expect(result.stdout).toContain("run       Start the WZD agent or run a specific skill");
-    expect(result.stdout).toContain("skills    Sync, list, and inspect skills from wzdlabs/wzd-skills");
-    expect(result.stdout).toContain("models    Add, test, and switch AI model APIs");
+    expect(result.stdout).toContain("run         Start the WZD agent or run a specific skill");
+    expect(result.stdout).toContain("skills      Sync, list, and inspect skills from wzdlabs/wzd-skills");
+    expect(result.stdout).toContain("models      Add, test, and switch AI model APIs");
+    expect(result.stdout).toContain("connectors  Manage MCP plugins and external connectors");
     expect(result.stdout).not.toContain("python    Start the guided Python tutor");
   });
 
@@ -138,6 +139,43 @@ describe("WZD command router", () => {
       expect(unlink.stdout).toContain("unlinked");
     } finally {
       await rm(root, { recursive: true, force: true });
+    }
+  });
+
+  test("adds, lists, toggles, and removes MCP connectors", async () => {
+    const wzdHome = await mkdtemp(join(tmpdir(), "wzd-cli-connectors-"));
+    try {
+      const added = await runCliWithEnvironment(
+        { WZD_HOME: wzdHome, NO_COLOR: "1" },
+        "connectors",
+        "add",
+        "notion",
+        "--name",
+        "Notion",
+        "--command",
+        "npx",
+        "--arg",
+        "-y",
+        "--arg",
+        "@notionhq/notion-mcp-server",
+      );
+      expect(added.exitCode).toBe(0);
+      expect(added.stdout).toContain("saved connector notion");
+
+      const list = await runCliWithEnvironment({ WZD_HOME: wzdHome, NO_COLOR: "1" }, "connectors", "list");
+      expect(list.exitCode).toBe(0);
+      expect(list.stdout).toContain("notion · Notion");
+      expect(list.stdout).toContain("approval: confirm");
+
+      const disabled = await runCliWithEnvironment({ WZD_HOME: wzdHome, NO_COLOR: "1" }, "connectors", "disable", "notion");
+      expect(disabled.exitCode).toBe(0);
+      expect(disabled.stdout).toContain("disabled notion");
+
+      const removed = await runCliWithEnvironment({ WZD_HOME: wzdHome, NO_COLOR: "1" }, "connectors", "remove", "notion");
+      expect(removed.exitCode).toBe(0);
+      expect(removed.stdout).toContain("removed notion");
+    } finally {
+      await rm(wzdHome, { recursive: true, force: true });
     }
   });
 });

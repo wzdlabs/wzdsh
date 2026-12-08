@@ -5,18 +5,21 @@ import {
   type AgentUsage,
   type ApprovalHandler,
   type ConversationMessage,
+  type ImageAttachment,
   type SkillDocument,
   type SkillSummary,
 } from "../../agent-core/src";
 import type { FetchLike, ProviderClient } from "./provider-client";
-import { createDefaultTools, type ExecutableTool } from "./workspace-tools";
+import { createDefaultTools, type ExecutableTool, type ToolExecutionOutput } from "./workspace-tools";
 
 export type SkillsAgentOptions = {
   client: ProviderClient;
   workspaceDir: string;
   skillsDir: string;
+  assetsDir?: string | null;
   activeSkill?: SkillDocument | null;
   tools?: ExecutableTool[];
+  extraTools?: ExecutableTool[];
   approve?: ApprovalHandler;
   events?: AgentEventSink;
   fetchImplementation?: FetchLike;
@@ -34,11 +37,15 @@ export class SkillsAgent {
   private readonly tools: ExecutableTool[];
   private activeSkill: SkillDocument | null;
   private client: ProviderClient;
+  private workspaceDir: string;
+  private assetsDir: string | null;
 
   constructor(private readonly options: SkillsAgentOptions) {
     this.client = options.client;
     this.activeSkill = options.activeSkill ?? null;
-    this.tools = options.tools ?? createDefaultTools();
+    this.workspaceDir = options.workspaceDir;
+    this.assetsDir = options.assetsDir ?? null;
+    this.tools = options.tools ?? [...createDefaultTools(), ...(options.extraTools ?? [])];
   }
 
   getActiveSkill(): SkillDocument | null {
@@ -51,6 +58,14 @@ export class SkillsAgent {
 
   setClient(client: ProviderClient): void {
     this.client = client;
+  }
+
+  setWorkspaceDir(workspaceDir: string): void {
+    this.workspaceDir = workspaceDir;
+  }
+
+  setAssetsDir(assetsDir: string | null): void {
+    this.assetsDir = assetsDir;
   }
 
   async activateSkill(skillName: string): Promise<SkillDocument> {
@@ -67,16 +82,22 @@ export class SkillsAgent {
     this.history.length = 0;
   }
 
-  async send(userMessage: string): Promise<SkillsAgentTurnResult> {
+  async send(userMessage: string, attachments?: ImageAttachment[]): Promise<SkillsAgentTurnResult> {
     const catalog = await loadSkillCatalog(this.options.skillsDir);
     const systemPrompt = buildSystemPrompt({
-      workspaceDir: this.options.workspaceDir,
+      workspaceDir: this.workspaceDir,
       skillsDir: this.options.skillsDir,
+      assetsDir: this.assetsDir,
       catalog,
       activeSkill: this.activeSkill,
     });
 
-    this.history.push({ role: "user", content: userMessage });
+    this.history.push({
+      role: "user",
+      content: userMessage,
+      images: attachments && attachments.length > 0 ? attachments : undefined,
+    });
+
     const toolMap = new Map(this.tools.map((tool) => [tool.definition.name, tool]));
     const toolDefinitions = this.tools.map((tool) => tool.definition);
     const maxRounds = this.options.maxToolRounds ?? 16;
@@ -131,15 +152,18 @@ export class SkillsAgent {
         }
 
         const summary = tool.summarize(call.arguments);
+        const toolContext = {
+          workspaceDir: this.workspaceDir,
+          skillsDir: this.options.skillsDir,
+          assetsDir: this.assetsDir,
+          fetchImplementation: this.options.fetchImplementation,
+        };
+
         this.options.events?.emit({ type: "tool_call", toolName: call.name, summary });
 
         if (tool.definition.approval === "confirm") {
           const request = tool.approvalRequest
-            ? tool.approvalRequest(call.arguments, {
-                workspaceDir: this.options.workspaceDir,
-                skillsDir: this.options.skillsDir,
-                fetchImplementation: this.options.fetchImplementation,
-              })
+            ? tool.approvalRequest(call.arguments, toolContext)
             : {
                 toolName: call.name,
                 summary,
@@ -160,11 +184,10 @@ export class SkillsAgent {
         }
 
         try {
-          const output = await tool.execute(call.arguments, {
-            workspaceDir: this.options.workspaceDir,
-            skillsDir: this.options.skillsDir,
-            fetchImplementation: this.options.fetchImplementation,
-          });
+          const rawOutput: ToolExecutionOutput = await tool.execute(call.arguments, toolContext);
+          const normalized = typeof rawOutput === "string"
+            ? { text: rawOutput, images: undefined }
+            : rawOutput;
           toolCallsExecuted += 1;
           this.options.events?.emit({
             type: "tool_result",
@@ -176,7 +199,8 @@ export class SkillsAgent {
             role: "tool",
             toolCallId: call.id,
             name: call.name,
-            content: output,
+            content: normalized.text,
+            images: normalized.images,
           });
         } catch (error) {
           const message = error instanceof Error ? error.message : String(error);
@@ -216,6 +240,7 @@ export class SkillsAgent {
 function buildSystemPrompt(input: {
   workspaceDir: string;
   skillsDir: string;
+  assetsDir: string | null;
   catalog: SkillSummary[];
   activeSkill: SkillDocument | null;
 }): string {
@@ -227,17 +252,21 @@ function buildSystemPrompt(input: {
     : "(No skills synced yet. Tell the user to run `wzdsh skills sync` or set WZD_SKILLS_DIR.)";
 
   const sections = [
-    "You are WZD (wzd.sh), a terminal agent that runs workflows from the independent wzdlabs/wzd-skills repository.",
+    "You are WZD (wzd.sh), an agent that runs workflows from the independent wzdlabs/wzd-skills repository.",
     "",
     "Operating rules:",
     "- Read and draft locally by default. Never mutate Klaviyo, Shopify, Meta Ads, Notion, or other live external accounts without explicit user approval for that exact client and action.",
-    "- Save client-specific outputs, research, and drafts inside the active client workspace, never inside the shared skills repository.",
+    "- Save client-specific outputs, research, and drafts inside the active client workspace, never inside the shared skills repository or read-only assets directory.",
     "- Trace every metric, quote, and recommendation to real observed evidence. Never invent numbers, quotes, or tool results.",
     "- When a task matches a skill in the catalog below and it is not already active, call `load_skill` first and read any needed files via `read_skill_reference`.",
+    "- To visually inspect product photos, ad creatives, or screenshots, call `inspect_image` (with `source: 'assets'` if the file is in the mounted assets folder).",
     "- Follow any copy and formatting rules stated inside the active skill.",
-    "- Keep terminal responses clear, concise, and action-oriented.",
+    "- Keep responses clear, concise, and action-oriented.",
     "",
-    `Active workspace: ${input.workspaceDir}`,
+    `Active workspace (read/write drafts): ${input.workspaceDir}`,
+    input.assetsDir
+      ? `Mounted assets folder (read-only): ${input.assetsDir}`
+      : "Mounted assets folder: none",
     `Skills repository (read-only): ${input.skillsDir}`,
     "",
     "Available skills:",

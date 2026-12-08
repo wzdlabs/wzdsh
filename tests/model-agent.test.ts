@@ -278,11 +278,82 @@ test("SkillsAgent runs multi-step tool loop, writes workspace drafts, and enforc
   }
 });
 
-test("terminal theme highlights inline and fenced code with WZD accent and respects NO_COLOR", () => {
+test("inspect_image loads an image from read-only --assets mount and sends multimodal input", async () => {
+  const root = await mkdtemp(join(tmpdir(), "wzd-vision-test-"));
+  const workspaceDir = join(root, "workspace");
+  const skillsDir = join(root, "skills");
+  const assetsDir = join(root, "assets");
+  try {
+    await mkdir(workspaceDir, { recursive: true });
+    await mkdir(skillsDir, { recursive: true });
+    await mkdir(assetsDir, { recursive: true });
+    // Minimal 1x1 PNG bytes
+    const pngBytes = Buffer.from(
+      "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==",
+      "base64",
+    );
+    await writeFile(join(assetsDir, "hero.png"), pngBytes);
+
+    const profile = ModelProfileSchema.parse({
+      id: "openrouter",
+      displayName: "OpenRouter",
+      source: "byok",
+      transport: "openai-compatible",
+      apiStyle: "chat-completions",
+      model: "anthropic/claude-sonnet-4.5",
+      baseUrl: "https://openrouter.ai/api/v1",
+      credential: { type: "environment", variable: "OPENROUTER_API_KEY" },
+    });
+
+    const bodies: Array<Record<string, unknown>> = [];
+    let step = 0;
+    const fakeFetch = async (_request: RequestInfo | URL, init?: RequestInit): Promise<Response> => {
+      bodies.push(JSON.parse(String(init?.body)) as Record<string, unknown>);
+      step += 1;
+      if (step === 1) {
+        return Response.json({
+          choices: [{
+            message: {
+              content: null,
+              tool_calls: [{
+                id: "img_1",
+                type: "function",
+                function: {
+                  name: "inspect_image",
+                  arguments: JSON.stringify({ path: "hero.png", source: "assets" }),
+                },
+              }],
+            },
+          }],
+        });
+      }
+      return Response.json({
+        choices: [{ message: { content: "Inspected hero.png." } }],
+      });
+    };
+
+    const client = new OpenAICompatibleClient(profile, { resolve: async () => "key" }, fakeFetch);
+    const agent = new SkillsAgent({ client, workspaceDir, skillsDir, assetsDir });
+    const result = await agent.send("Inspect hero.png in assets");
+
+    expect(result.content).toBe("Inspected hero.png.");
+    const secondMessages = bodies[1]?.messages as Array<{ role: string; content: unknown }>;
+    const imageMessage = secondMessages.find((msg) => msg.role === "user" && Array.isArray(msg.content));
+    expect(imageMessage).toBeDefined();
+    expect(JSON.stringify(imageMessage?.content)).toContain("data:image/png;base64,");
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});
+
+test("terminal theme highlights headings, bold, and code with WZD accent and respects NO_COLOR", () => {
   const colored = createTerminalTheme({ isTTY: false }, { FORCE_COLOR: "1" });
   const plain = createTerminalTheme({ isTTY: true }, { NO_COLOR: "1" });
-  const rendered = renderAgentContent("Run `wzdsh skills sync`\n```bash\nwzdsh run wzd-scan\n```\nDone.", colored);
+  const rendered = renderAgentContent("## Summary\n**Price:** `$82` via `wzdsh skills sync`\n```bash\nwzdsh run wzd-scan\n```\nDone.", colored);
 
+  expect(rendered).toContain("\u001b[38;2;255;255;255m\u001b[1mSummary\u001b[0m\u001b[0m");
+  expect(rendered).toContain("\u001b[38;2;255;255;255m\u001b[1mPrice:\u001b[0m\u001b[0m");
+  expect(rendered).not.toContain("**Price:**");
   expect(rendered).toContain("\u001b[38;2;111;143;232mwzdsh skills sync\u001b[0m");
   expect(rendered).toContain("\u001b[38;2;111;143;232mwzdsh run wzd-scan\u001b[0m");
   expect(plain.accent("wzd ›")).toBe("wzd ›");

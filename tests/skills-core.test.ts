@@ -57,15 +57,18 @@ Read only by default.
     }
   });
 
-  test("refuses writing client drafts inside the shared skills repo or outside workspace", async () => {
+  test("refuses writing client drafts inside the shared skills repo, read-only assets mount, or outside workspace", async () => {
     const root = await mkdtemp(join(tmpdir(), "wzd-boundary-test-"));
     const workspace = join(root, "client-workspace");
     const skills = join(root, "client-workspace", "shared-skills");
+    const assets = join(root, "client-workspace", "brand-assets");
     try {
       await mkdir(skills, { recursive: true });
-      expect(resolveWritableWorkspacePath(workspace, skills, "drafts/audit.md")).toBe(join(workspace, "drafts", "audit.md"));
-      expect(() => resolveWritableWorkspacePath(workspace, skills, "shared-skills/wzd-scan/output.md")).toThrow("Refused to write inside the shared skills repository");
-      expect(() => resolveWritableWorkspacePath(workspace, skills, "../outside.md")).toThrow("escapes the active workspace");
+      await mkdir(assets, { recursive: true });
+      expect(resolveWritableWorkspacePath(workspace, skills, "drafts/audit.md", assets)).toBe(join(workspace, "drafts", "audit.md"));
+      expect(() => resolveWritableWorkspacePath(workspace, skills, "shared-skills/wzd-scan/output.md", assets)).toThrow("Refused to write inside the shared skills repository");
+      expect(() => resolveWritableWorkspacePath(workspace, skills, "brand-assets/logo.png", assets)).toThrow("Refused to write inside the read-only assets directory");
+      expect(() => resolveWritableWorkspacePath(workspace, skills, "../outside.md", assets)).toThrow("escapes the active workspace");
     } finally {
       await rm(root, { recursive: true, force: true });
     }

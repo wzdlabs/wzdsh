@@ -1,3 +1,4 @@
+export * from "./mcp-client";
 export * from "./provider-client";
 export * from "./secret-store";
 export * from "./skills-agent";

@@ -35,11 +35,47 @@ export function renderAgentContent(content: string, theme: TerminalTheme): strin
 
   for (const match of content.matchAll(codePattern)) {
     const index = match.index ?? 0;
-    rendered += theme.soft(content.slice(cursor, index));
+    rendered += renderProse(content.slice(cursor, index), theme);
     const code = match[1] ?? match[2] ?? "";
     rendered += theme.code(code.replace(/\n$/, ""));
     cursor = index + match[0].length;
   }
 
-  return rendered + theme.soft(content.slice(cursor));
+  return rendered + renderProse(content.slice(cursor), theme);
+}
+
+function renderProse(text: string, theme: TerminalTheme): string {
+  if (!text) return "";
+  return text
+    .split("\n")
+    .map((line) => {
+      const heading = line.match(/^#{1,3}\s+(.+)$/);
+      if (heading) {
+        return theme.primary(theme.bold(stripInlineBold(heading[1]!)));
+      }
+      return renderInlineBold(line, theme);
+    })
+    .join("\n");
+}
+
+function renderInlineBold(line: string, theme: TerminalTheme): string {
+  const boldPattern = /\*\*([^*\n]+)\*\*/g;
+  let out = "";
+  let cursor = 0;
+
+  for (const match of line.matchAll(boldPattern)) {
+    const index = match.index ?? 0;
+    const before = line.slice(cursor, index);
+    if (before) out += theme.soft(before);
+    out += theme.primary(theme.bold(match[1]!));
+    cursor = index + match[0].length;
+  }
+
+  const tail = line.slice(cursor);
+  if (tail) out += theme.soft(tail);
+  return out;
+}
+
+function stripInlineBold(text: string): string {
+  return text.replace(/\*\*([^*\n]+)\*\*/g, "$1");
 }

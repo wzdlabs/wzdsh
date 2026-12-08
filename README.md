@@ -53,12 +53,30 @@ Run the agent:
 # Interactive session
 wzdsh run
 
-# Start with a specific skill pre-loaded
-wzdsh run wzd-scan
+# Start with a specific skill pre-loaded and a read-only assets folder (e.g. Google Drive)
+wzdsh run wzd-scan --assets "$HOME/Library/CloudStorage/GoogleDrive-you@wzdlabs.com/My Drive/Clients/Brand"
 wzdsh run wzd-email-audit "Audit example-brand.com" --profile anthropic
 
 # Single-turn non-interactive run
 wzdsh run wzd-meta-ads "Draft 3 angles from ./brief.md" --once
+```
+
+Manage MCP plugins / connectors:
+
+```bash
+wzdsh connectors list
+wzdsh connectors add notion --name "Notion" --command npx --arg -y --arg @notionhq/notion-mcp-server
+wzdsh connectors disable notion
+```
+
+## Desktop App (Electron + TypeScript)
+
+`apps/desktop` wraps the same `agent-core` and `agent-runtime` in an Electron desktop app with native workspace/assets pickers, vision image attachments, MCP connector controls, inline approval cards, and a collapsible embedded browser pane:
+
+```bash
+cd apps/desktop
+bun install
+bun run start
 ```
 
 ## Session commands

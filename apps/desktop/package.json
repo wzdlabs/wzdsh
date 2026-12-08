@@ -1,0 +1,17 @@
+{
+  "name": "wzdsh-desktop",
+  "version": "0.3.0",
+  "private": true,
+  "description": "WZD Desktop — Electron + TypeScript desktop app for WZD Skills Agent.",
+  "main": "dist/main.cjs",
+  "scripts": {
+    "build": "bun build src/main.ts --target=node --format=cjs --external electron --outfile dist/main.cjs && bun build src/preload.ts --target=node --format=cjs --external electron --outfile dist/preload.cjs && bun build src/renderer.ts --target=browser --outfile dist/renderer.js",
+    "typecheck": "tsc --noEmit",
+    "start": "bun run build && electron .",
+    "dev": "bun run start"
+  },
+  "devDependencies": {
+    "electron": "^35.0.0",
+    "typescript": "latest"
+  }
+}

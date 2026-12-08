@@ -4,13 +4,17 @@ export type AgentUsage = {
   totalTokens: number;
 };
 
+export type ImageMimeType = "image/png" | "image/jpeg" | "image/webp" | "image/gif";
+
+export type ImageAttachment = {
+  mimeType: ImageMimeType;
+  base64: string;
+  label?: string;
+};
+
 export type JsonSchema = {
   type: "object";
-  properties: Record<string, {
-    type: string;
-    description?: string;
-    enum?: string[];
-  }>;
+  properties: Record<string, Record<string, unknown>>;
   required?: string[];
   additionalProperties?: boolean;
 };
@@ -34,13 +38,14 @@ export type ToolResult = {
   toolCallId: string;
   name: string;
   output: string;
+  images?: ImageAttachment[];
   isError?: boolean;
 };
 
 export type ConversationMessage =
-  | { role: "user"; content: string }
+  | { role: "user"; content: string; images?: ImageAttachment[] }
   | { role: "assistant"; content: string; toolCalls?: ToolCall[] }
-  | { role: "tool"; toolCallId: string; name: string; content: string; isError?: boolean };
+  | { role: "tool"; toolCallId: string; name: string; content: string; images?: ImageAttachment[]; isError?: boolean };
 
 export type ApprovalRequest = {
   toolName: string;

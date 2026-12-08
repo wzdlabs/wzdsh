@@ -3,6 +3,7 @@ import { z } from "zod";
 import type {
   AgentUsage,
   ConversationMessage,
+  ImageAttachment,
   ModelProfile,
   SecretResolver,
   ToolCall,
@@ -127,7 +128,7 @@ export class OpenAICompatibleClient implements ProviderClient {
       model: this.profile.model,
       messages: [
         { role: "system", content: input.systemPrompt },
-        ...input.messages.map(toOpenAIChatMessage),
+        ...input.messages.flatMap(toOpenAIChatMessages),
       ],
       max_tokens: input.maxTokens ?? 4096,
     };
@@ -480,16 +481,46 @@ function stripAdditionalProperties(schema: Record<string, unknown>): Record<stri
   return result;
 }
 
-function toOpenAIChatMessage(message: ConversationMessage): Record<string, unknown> {
+function imageDataUrl(image: ImageAttachment): string {
+  return `data:${image.mimeType};base64,${image.base64}`;
+}
+
+function toOpenAIChatMessages(message: ConversationMessage): Array<Record<string, unknown>> {
   if (message.role === "user") {
-    return { role: "user", content: message.content };
+    if (!message.images || message.images.length === 0) {
+      return [{ role: "user", content: message.content }];
+    }
+    return [{
+      role: "user",
+      content: [
+        { type: "text", text: message.content },
+        ...message.images.map((image) => ({
+          type: "image_url",
+          image_url: { url: imageDataUrl(image) },
+        })),
+      ],
+    }];
   }
   if (message.role === "tool") {
-    return {
+    const items: Array<Record<string, unknown>> = [{
       role: "tool",
       tool_call_id: message.toolCallId,
       content: message.content,
-    };
+    }];
+    if (message.images && message.images.length > 0) {
+      const labels = message.images.map((image) => image.label).filter(Boolean).join(", ");
+      items.push({
+        role: "user",
+        content: [
+          { type: "text", text: `Image attachment from ${message.name}${labels ? ` (${labels})` : ""}:` },
+          ...message.images.map((image) => ({
+            type: "image_url",
+            image_url: { url: imageDataUrl(image) },
+          })),
+        ],
+      });
+    }
+    return items;
   }
   const payload: Record<string, unknown> = {
     role: "assistant",
@@ -505,19 +536,44 @@ function toOpenAIChatMessage(message: ConversationMessage): Record<string, unkno
       },
     }));
   }
-  return payload;
+  return [payload];
 }
 
 function toOpenAIResponsesItems(message: ConversationMessage): Array<Record<string, unknown>> {
   if (message.role === "user") {
-    return [{ role: "user", content: message.content }];
+    if (!message.images || message.images.length === 0) {
+      return [{ role: "user", content: message.content }];
+    }
+    return [{
+      role: "user",
+      content: [
+        { type: "input_text", text: message.content },
+        ...message.images.map((image) => ({
+          type: "input_image",
+          image_url: imageDataUrl(image),
+        })),
+      ],
+    }];
   }
   if (message.role === "tool") {
-    return [{
+    const items: Array<Record<string, unknown>> = [{
       type: "function_call_output",
       call_id: message.toolCallId,
       output: message.content,
     }];
+    if (message.images && message.images.length > 0) {
+      items.push({
+        role: "user",
+        content: [
+          { type: "input_text", text: `Image attachment from ${message.name}:` },
+          ...message.images.map((image) => ({
+            type: "input_image",
+            image_url: imageDataUrl(image),
+          })),
+        ],
+      });
+    }
+    return items;
   }
   const items: Array<Record<string, unknown>> = [];
   if (message.content) {
@@ -539,7 +595,20 @@ function toAnthropicMessages(messages: ConversationMessage[]): Array<Record<stri
 
   for (const message of messages) {
     if (message.role === "user") {
-      output.push({ role: "user", content: message.content });
+      if (!message.images || message.images.length === 0) {
+        output.push({ role: "user", content: message.content });
+      } else {
+        output.push({
+          role: "user",
+          content: [
+            { type: "text", text: message.content },
+            ...message.images.map((image) => ({
+              type: "image",
+              source: { type: "base64", media_type: image.mimeType, data: image.base64 },
+            })),
+          ],
+        });
+      }
       continue;
     }
     if (message.role === "assistant") {
@@ -557,10 +626,20 @@ function toAnthropicMessages(messages: ConversationMessage[]): Array<Record<stri
       continue;
     }
 
+    const toolContent: unknown = message.images && message.images.length > 0
+      ? [
+          { type: "text", text: message.content },
+          ...message.images.map((image) => ({
+            type: "image",
+            source: { type: "base64", media_type: image.mimeType, data: image.base64 },
+          })),
+        ]
+      : message.content;
+
     const toolBlock = {
       type: "tool_result",
       tool_use_id: message.toolCallId,
-      content: message.content,
+      content: toolContent,
       is_error: Boolean(message.isError),
     };
     const previous = output[output.length - 1];
@@ -582,7 +661,11 @@ function toGeminiContents(
 
   for (const message of messages) {
     if (message.role === "user") {
-      output.push({ role: "user", parts: [{ text: message.content }] });
+      const parts: Array<Record<string, unknown>> = [{ text: message.content }];
+      for (const image of message.images ?? []) {
+        parts.push({ inlineData: { mimeType: image.mimeType, data: image.base64 } });
+      }
+      output.push({ role: "user", parts });
       continue;
     }
     if (message.role === "assistant") {
@@ -603,19 +686,25 @@ function toGeminiContents(
       continue;
     }
 
-    const responsePart = {
-      functionResponse: {
-        name: message.name,
-        response: message.isError
-          ? { error: message.content }
-          : { output: message.content },
+    const extraParts: Array<Record<string, unknown>> = [
+      {
+        functionResponse: {
+          name: message.name,
+          response: message.isError
+            ? { error: message.content }
+            : { output: message.content },
+        },
       },
-    };
+      ...(message.images ?? []).map((image) => ({
+        inlineData: { mimeType: image.mimeType, data: image.base64 },
+      })),
+    ];
+
     const previous = output[output.length - 1];
     if (previous && previous.role === "user" && Array.isArray(previous.parts)) {
-      previous.parts.push(responsePart);
+      previous.parts.push(...extraParts);
     } else {
-      output.push({ role: "user", parts: [responsePart] });
+      output.push({ role: "user", parts: extraParts });
     }
   }
 

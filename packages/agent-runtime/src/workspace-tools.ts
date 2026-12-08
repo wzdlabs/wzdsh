@@ -1,12 +1,14 @@
 import { exec } from "node:child_process";
 import { mkdir, readdir, readFile, stat, writeFile } from "node:fs/promises";
-import { dirname, join, relative, resolve, sep } from "node:path";
+import { dirname, extname, join, relative, resolve, sep } from "node:path";
 import { promisify } from "node:util";
 import {
   loadSkillCatalog,
   loadSkillDocument,
   readSkillReference,
   type ApprovalRequest,
+  type ImageAttachment,
+  type ImageMimeType,
   type ToolDefinition,
 } from "../../agent-core/src";
 import type { FetchLike } from "./provider-client";
@@ -14,12 +16,19 @@ import type { FetchLike } from "./provider-client";
 const executeShell = promisify(exec);
 
 const MAX_READ_BYTES = 64 * 1024;
+const MAX_IMAGE_BYTES = 6 * 1024 * 1024;
 const MAX_FETCH_BYTES = 120 * 1024;
 const MAX_SHELL_OUTPUT = 16 * 1024;
+
+export type ToolExecutionOutput = string | {
+  text: string;
+  images?: ImageAttachment[];
+};
 
 export type ToolContext = {
   workspaceDir: string;
   skillsDir: string;
+  assetsDir?: string | null;
   fetchImplementation?: FetchLike;
 };
 
@@ -27,7 +36,7 @@ export type ExecutableTool = {
   definition: ToolDefinition;
   summarize(args: Record<string, unknown>): string;
   approvalRequest?(args: Record<string, unknown>, context: ToolContext): ApprovalRequest;
-  execute(args: Record<string, unknown>, context: ToolContext): Promise<string>;
+  execute(args: Record<string, unknown>, context: ToolContext): Promise<ToolExecutionOutput>;
 };
 
 export function createDefaultTools(): ExecutableTool[] {
@@ -43,7 +52,7 @@ export function createDefaultTools(): ExecutableTool[] {
           additionalProperties: false,
         },
       },
-      summarize: () => "list available skills",
+      summarize: () => "all skills",
       execute: async (_args, context) => {
         const skills = await loadSkillCatalog(context.skillsDir);
         if (skills.length === 0) {
@@ -71,7 +80,7 @@ export function createDefaultTools(): ExecutableTool[] {
           additionalProperties: false,
         },
       },
-      summarize: (args) => `load skill ${stringArg(args, "name")}`,
+      summarize: (args) => stringArg(args, "name"),
       execute: async (args, context) => {
         const name = requireString(args, "name");
         const skill = await loadSkillDocument(context.skillsDir, name);
@@ -96,7 +105,7 @@ export function createDefaultTools(): ExecutableTool[] {
           additionalProperties: false,
         },
       },
-      summarize: (args) => `read ${stringArg(args, "skill")}/${stringArg(args, "path")}`,
+      summarize: (args) => `${stringArg(args, "skill")}/${stringArg(args, "path")}`,
       execute: async (args, context) => {
         const skill = requireString(args, "skill");
         const path = requireString(args, "path");
@@ -107,23 +116,29 @@ export function createDefaultTools(): ExecutableTool[] {
     {
       definition: {
         name: "list_dir",
-        description: "List files and folders inside the active client workspace.",
+        description: "List files and folders inside the active client workspace (or mounted read-only assets directory when source='assets').",
         approval: "auto",
         parameters: {
           type: "object",
           properties: {
-            path: { type: "string", description: "Relative path inside workspace (defaults to '.')" },
+            path: { type: "string", description: "Relative path inside directory (defaults to '.')" },
+            source: { type: "string", enum: ["workspace", "assets"], description: "Which directory to inspect (defaults to workspace)" },
           },
           additionalProperties: false,
         },
       },
-      summarize: (args) => `list ${stringArg(args, "path") || "."}`,
+      summarize: (args) => {
+        const source = stringArg(args, "source");
+        const path = stringArg(args, "path") || ".";
+        return source === "assets" ? `assets:${path}` : path;
+      },
       execute: async (args, context) => {
+        const root = resolveReadableRoot(context, stringArg(args, "source") || "workspace");
         const rel = stringArg(args, "path") || ".";
-        const target = resolveWorkspacePath(context.workspaceDir, rel);
+        const target = resolveScopedPath(root, rel, stringArg(args, "source") === "assets" ? "assets directory" : "workspace");
         const entries = await readdir(target, { withFileTypes: true });
         const visible = entries
-          .filter((entry) => entry.name !== ".git" && entry.name !== "node_modules")
+          .filter((entry) => entry.name !== ".git" && entry.name !== "node_modules" && entry.name !== ".DS_Store")
           .sort((left, right) => left.name.localeCompare(right.name))
           .map((entry) => `${entry.isDirectory() ? "dir " : "file"} ${entry.name}`);
         return visible.length > 0 ? visible.join("\n") : "(empty directory)";
@@ -132,22 +147,76 @@ export function createDefaultTools(): ExecutableTool[] {
     {
       definition: {
         name: "read_file",
-        description: "Read a text file inside the active client workspace.",
+        description: "Read a UTF-8 text file inside the active client workspace or mounted read-only assets directory.",
         approval: "auto",
         parameters: {
           type: "object",
           properties: {
-            path: { type: "string", description: "Relative path to the file inside workspace" },
+            path: { type: "string", description: "Relative path to the file" },
+            source: { type: "string", enum: ["workspace", "assets"], description: "Read from workspace (default) or read-only assets directory" },
           },
           required: ["path"],
           additionalProperties: false,
         },
       },
-      summarize: (args) => `read ${stringArg(args, "path")}`,
+      summarize: (args) => {
+        const source = stringArg(args, "source");
+        const path = stringArg(args, "path");
+        return source === "assets" ? `assets:${path}` : path;
+      },
       execute: async (args, context) => {
-        const target = resolveWorkspacePath(context.workspaceDir, requireString(args, "path"));
+        const source = stringArg(args, "source") || "workspace";
+        const root = resolveReadableRoot(context, source);
+        const target = resolveScopedPath(root, requireString(args, "path"), source === "assets" ? "assets directory" : "workspace");
         const content = await readFile(target, "utf8");
         return truncateText(content, MAX_READ_BYTES);
+      },
+    },
+    {
+      definition: {
+        name: "inspect_image",
+        description: "Inspect a PNG, JPEG, WebP, or GIF image (product photo, ad creative, screenshot) from the workspace or mounted read-only assets directory.",
+        approval: "auto",
+        parameters: {
+          type: "object",
+          properties: {
+            path: { type: "string", description: "Relative path to the image file (.png, .jpg, .jpeg, .webp, .gif)" },
+            source: { type: "string", enum: ["workspace", "assets"], description: "Read from workspace (default) or read-only assets directory" },
+          },
+          required: ["path"],
+          additionalProperties: false,
+        },
+      },
+      summarize: (args) => {
+        const source = stringArg(args, "source");
+        const path = stringArg(args, "path");
+        return source === "assets" ? `assets:${path}` : path;
+      },
+      execute: async (args, context) => {
+        const source = stringArg(args, "source") || "workspace";
+        const root = resolveReadableRoot(context, source);
+        const rel = requireString(args, "path");
+        const target = resolveScopedPath(root, rel, source === "assets" ? "assets directory" : "workspace");
+        const mimeType = detectImageMimeType(target);
+        if (!mimeType) {
+          throw new Error(`Unsupported image extension for "${rel}". Supported: .png, .jpg, .jpeg, .webp, .gif`);
+        }
+        const info = await stat(target);
+        if (!info.isFile()) {
+          throw new Error(`Path is not a file: ${rel}`);
+        }
+        if (info.size > MAX_IMAGE_BYTES) {
+          throw new Error(`Image "${rel}" is ${(info.size / (1024 * 1024)).toFixed(1)} MB, exceeding the 6 MB vision limit.`);
+        }
+        const bytes = await readFile(target);
+        return {
+          text: `Loaded image ${rel} (${mimeType}, ${Math.round(info.size / 1024)} KB) from ${source}.`,
+          images: [{
+            mimeType,
+            base64: bytes.toString("base64"),
+            label: rel,
+          }],
+        };
       },
     },
     {
@@ -165,7 +234,7 @@ export function createDefaultTools(): ExecutableTool[] {
           additionalProperties: false,
         },
       },
-      summarize: (args) => `search "${stringArg(args, "query")}"`,
+      summarize: (args) => `"${stringArg(args, "query")}"`,
       execute: async (args, context) => {
         const query = requireString(args, "query").toLowerCase();
         const startDir = resolveWorkspacePath(context.workspaceDir, stringArg(args, "path") || ".");
@@ -177,7 +246,7 @@ export function createDefaultTools(): ExecutableTool[] {
     {
       definition: {
         name: "write_file",
-        description: "Create or overwrite a local draft or report file inside the active client workspace. Never writes inside the shared wzd-skills repo.",
+        description: "Create or overwrite a local draft or report file inside the active client workspace. Never writes inside the shared wzd-skills repo or read-only assets mount.",
         approval: "auto",
         parameters: {
           type: "object",
@@ -189,11 +258,11 @@ export function createDefaultTools(): ExecutableTool[] {
           additionalProperties: false,
         },
       },
-      summarize: (args) => `write ${stringArg(args, "path")}`,
+      summarize: (args) => stringArg(args, "path"),
       execute: async (args, context) => {
         const rel = requireString(args, "path");
         const content = requireString(args, "content");
-        const target = resolveWritableWorkspacePath(context.workspaceDir, context.skillsDir, rel);
+        const target = resolveWritableWorkspacePath(context.workspaceDir, context.skillsDir, rel, context.assetsDir);
         await mkdir(dirname(target), { recursive: true });
         await writeFile(target, content, "utf8");
         return `Wrote ${Buffer.byteLength(content, "utf8")} bytes to ${relative(context.workspaceDir, target)}`;
@@ -215,12 +284,12 @@ export function createDefaultTools(): ExecutableTool[] {
           additionalProperties: false,
         },
       },
-      summarize: (args) => `edit ${stringArg(args, "path")}`,
+      summarize: (args) => stringArg(args, "path"),
       execute: async (args, context) => {
         const rel = requireString(args, "path");
         const needle = requireString(args, "target");
         const replacement = requireString(args, "replacement");
-        const target = resolveWritableWorkspacePath(context.workspaceDir, context.skillsDir, rel);
+        const target = resolveWritableWorkspacePath(context.workspaceDir, context.skillsDir, rel, context.assetsDir);
         const existing = await readFile(target, "utf8");
         if (!existing.includes(needle)) {
           throw new Error(`Target text not found in ${rel}.`);
@@ -244,7 +313,7 @@ export function createDefaultTools(): ExecutableTool[] {
           additionalProperties: false,
         },
       },
-      summarize: (args) => `fetch ${stringArg(args, "url")}`,
+      summarize: (args) => stringArg(args, "url"),
       execute: async (args, context) => {
         const rawUrl = requireString(args, "url");
         const parsed = new URL(rawUrl);
@@ -280,7 +349,7 @@ export function createDefaultTools(): ExecutableTool[] {
           additionalProperties: false,
         },
       },
-      summarize: (args) => `shell: ${stringArg(args, "command")}`,
+      summarize: (args) => stringArg(args, "command"),
       approvalRequest: (args, context) => {
         const command = stringArg(args, "command");
         const reason = stringArg(args, "reason") || "Execute shell command requested by agent";
@@ -307,19 +376,43 @@ export function createDefaultTools(): ExecutableTool[] {
   ];
 }
 
-export function resolveWorkspacePath(workspaceDir: string, relativePath: string): string {
-  const root = resolve(workspaceDir);
+export function detectImageMimeType(filePath: string): ImageMimeType | null {
+  const ext = extname(filePath).toLowerCase();
+  if (ext === ".png") return "image/png";
+  if (ext === ".jpg" || ext === ".jpeg") return "image/jpeg";
+  if (ext === ".webp") return "image/webp";
+  if (ext === ".gif") return "image/gif";
+  return null;
+}
+
+function resolveReadableRoot(context: ToolContext, source: string): string {
+  if (source === "assets") {
+    if (!context.assetsDir) {
+      throw new Error("No read-only assets directory is mounted. Pass --assets <dir> or pick an Assets folder.");
+    }
+    return resolve(context.assetsDir);
+  }
+  return resolve(context.workspaceDir);
+}
+
+export function resolveScopedPath(rootDir: string, relativePath: string, label: string): string {
+  const root = resolve(rootDir);
   const candidate = resolve(root, relativePath);
   if (candidate !== root && !candidate.startsWith(`${root}${sep}`)) {
-    throw new Error(`Path "${relativePath}" escapes the active workspace (${root}).`);
+    throw new Error(`Path "${relativePath}" escapes the active ${label} (${root}).`);
   }
   return candidate;
+}
+
+export function resolveWorkspacePath(workspaceDir: string, relativePath: string): string {
+  return resolveScopedPath(workspaceDir, relativePath, "workspace");
 }
 
 export function resolveWritableWorkspacePath(
   workspaceDir: string,
   skillsDir: string,
   relativePath: string,
+  assetsDir?: string | null,
 ): string {
   const candidate = resolveWorkspacePath(workspaceDir, relativePath);
   const skillsRoot = resolve(skillsDir);
@@ -327,6 +420,14 @@ export function resolveWritableWorkspacePath(
     throw new Error(
       `Refused to write inside the shared skills repository (${skillsRoot}). Save client drafts inside a separate client workspace.`,
     );
+  }
+  if (assetsDir) {
+    const assetsRoot = resolve(assetsDir);
+    if (candidate === assetsRoot || candidate.startsWith(`${assetsRoot}${sep}`)) {
+      throw new Error(
+        `Refused to write inside the read-only assets directory (${assetsRoot}). Save drafts in the workspace instead.`,
+      );
+    }
   }
   return candidate;
 }
