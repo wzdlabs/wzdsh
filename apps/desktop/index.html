@@ -19,6 +19,7 @@
         --faint: #6b6b6b;
         --accent: #6f8fe8;
         --error: #ff8a7d;
+        --ok: #6ee7b7;
         --font-sans: -apple-system, "SF Pro Text", "Segoe UI", ui-sans-serif, sans-serif;
         --font-mono: ui-monospace, "SF Mono", Menlo, monospace;
         color-scheme: dark;
@@ -35,6 +36,20 @@
         overflow: hidden;
       }
       button, input, select, textarea { font: inherit; color: inherit; }
+      .icon {
+        width: 14px;
+        height: 14px;
+        flex-shrink: 0;
+        display: inline-block;
+        vertical-align: middle;
+      }
+      .icon-sm {
+        width: 12px;
+        height: 12px;
+        flex-shrink: 0;
+        display: inline-block;
+        vertical-align: middle;
+      }
       .app {
         display: grid;
         grid-template-rows: 48px 1fr;
@@ -56,35 +71,73 @@
         -webkit-app-region: no-drag;
       }
       .brand {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
         font-weight: 800;
         font-size: 13px;
         letter-spacing: 0.08em;
       }
-      .brand span { color: var(--faint); }
-      .pill, .select {
+      .brand-mark {
+        width: 20px;
+        height: 20px;
+        border-radius: 5px;
+        background: var(--accent);
+        color: #0a0a0a;
+        display: grid;
+        place-items: center;
+      }
+      .brand span.ext { color: var(--faint); }
+      .select-wrap {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
         height: 28px;
         padding: 0 10px;
         border-radius: 999px;
         border: 1px solid var(--line);
         background: var(--panel-2);
         color: var(--soft);
+      }
+      .select-wrap:hover { border-color: #3a3a3a; color: var(--ink); }
+      .select {
+        border: 0;
+        background: transparent;
+        color: inherit;
         font-size: 12px;
+        outline: none;
         cursor: pointer;
       }
-      .pill:hover, .select:hover { border-color: #3a3a3a; color: var(--ink); }
-      .pill.active { border-color: var(--accent); color: var(--ink); }
+      .pill {
+        height: 28px;
+        padding: 0 11px;
+        border-radius: 999px;
+        border: 1px solid var(--line);
+        background: var(--panel-2);
+        color: var(--soft);
+        font-size: 12px;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        cursor: pointer;
+      }
+      .pill:hover { border-color: #3a3a3a; color: var(--ink); }
+      .pill.active { border-color: var(--accent); color: var(--ink); background: #141a2b; }
       .usage {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
         font-family: var(--font-mono);
         font-size: 11px;
         color: var(--faint);
       }
       .workspace-grid {
         display: grid;
-        grid-template-columns: 270px 1fr 0px;
+        grid-template-columns: 276px 1fr 0px;
         min-height: 0;
       }
       .workspace-grid.browser-open {
-        grid-template-columns: 260px 1fr 480px;
+        grid-template-columns: 264px 1fr 480px;
       }
       .sidebar {
         border-right: 1px solid var(--line);
@@ -106,16 +159,37 @@
         color: var(--faint);
         margin-bottom: 8px;
       }
+      .section-title-label {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+      }
       .mini-btn {
         border: 1px solid var(--line);
         background: transparent;
         color: var(--soft);
         border-radius: 6px;
-        padding: 2px 7px;
+        padding: 3px 7px;
         font-size: 11px;
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
         cursor: pointer;
       }
       .mini-btn:hover { border-color: var(--accent); color: var(--ink); }
+      .icon-btn {
+        width: 28px;
+        height: 28px;
+        padding: 0;
+        border: 1px solid var(--line);
+        background: var(--bg);
+        color: var(--soft);
+        border-radius: 6px;
+        display: inline-grid;
+        place-items: center;
+        cursor: pointer;
+      }
+      .icon-btn:hover { border-color: var(--accent); color: var(--ink); }
       .skill-list, .connector-list {
         display: flex;
         flex-direction: column;
@@ -131,18 +205,35 @@
       }
       .skill-item:hover { border-color: #383838; }
       .skill-item.active { border-color: var(--accent); background: #121828; }
+      .skill-head {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+      }
+      .skill-icon {
+        color: var(--faint);
+        display: inline-flex;
+      }
+      .skill-item.active .skill-icon { color: var(--accent); }
       .skill-name { font-family: var(--font-mono); font-size: 12px; color: var(--ink); }
-      .skill-desc { font-size: 11px; color: var(--faint); margin-top: 3px; line-height: 1.35; }
+      .skill-desc { font-size: 11px; color: var(--faint); margin-top: 4px; line-height: 1.35; }
       .folder-card {
         border: 1px solid var(--line);
         border-radius: 8px;
-        padding: 9px 10px;
+        padding: 10px;
         background: var(--bg);
         display: flex;
         flex-direction: column;
-        gap: 6px;
+        gap: 7px;
       }
       .folder-row { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+      .folder-label {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        font-size: 11px;
+        color: var(--faint);
+      }
       .folder-path {
         font-family: var(--font-mono);
         font-size: 11px;
@@ -207,6 +298,9 @@
         color: #d8d8d8;
       }
       .msg.assistant .label {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
         font-family: var(--font-mono);
         font-size: 11px;
         color: var(--accent);
@@ -228,10 +322,13 @@
         overflow-x: auto;
       }
       .tool-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
         font-family: var(--font-mono);
         font-size: 11px;
         color: var(--soft);
-        padding: 4px 9px;
+        padding: 5px 10px;
         border-left: 2px solid var(--accent);
         background: var(--panel);
         border-radius: 0 6px 6px 0;
@@ -248,6 +345,14 @@
         padding: 12px 14px;
         max-width: 680px;
       }
+      .approval-head {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--accent);
+      }
       .approval-card pre {
         font-family: var(--font-mono);
         font-size: 11px;
@@ -261,11 +366,15 @@
         color: #0a0a0a;
         border: 0;
         border-radius: 999px;
-        padding: 6px 14px;
+        padding: 7px 14px;
         font-weight: 600;
         font-size: 12px;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
         cursor: pointer;
       }
+      .btn-primary:hover { opacity: 0.9; }
       .btn-danger {
         background: transparent;
         color: var(--error);
@@ -273,6 +382,9 @@
         border-radius: 999px;
         padding: 6px 14px;
         font-size: 12px;
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
         cursor: pointer;
       }
       .composer {
@@ -320,7 +432,7 @@
         border-left: 1px solid var(--line);
         background: var(--panel);
         display: none;
-        grid-template-rows: 42px 32px 1fr;
+        grid-template-rows: 44px 34px 1fr;
         min-height: 0;
       }
       .workspace-grid.browser-open .browser-pane { display: grid; }
@@ -331,15 +443,26 @@
         padding: 6px 8px;
         border-bottom: 1px solid var(--line);
       }
-      .browser-bar input {
+      .url-wrap {
         flex: 1;
+        display: flex;
+        align-items: center;
+        gap: 6px;
         height: 28px;
+        padding: 0 8px;
         background: var(--bg);
         border: 1px solid var(--line);
         border-radius: 6px;
-        padding: 0 9px;
+        color: var(--faint);
+      }
+      .url-wrap input {
+        flex: 1;
+        border: 0;
+        background: transparent;
+        color: var(--ink);
         font-family: var(--font-mono);
         font-size: 11px;
+        outline: none;
       }
       .browser-shortcuts {
         display: flex;
@@ -360,13 +483,30 @@
     <div class="app">
       <header class="topbar">
         <div class="topbar-left">
-          <span class="brand">WZD<span>.SH</span></span>
-          <select id="modelSelect" class="select" aria-label="Model profile"></select>
-          <span id="usageLabel" class="usage">0 tokens</span>
+          <span class="brand">
+            <span class="brand-mark" aria-hidden="true">
+              <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg>
+            </span>
+            WZD<span class="ext">.SH</span>
+          </span>
+          <label class="select-wrap" title="Active AI model profile">
+            <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><path d="M15 2v2M15 20v2M2 15h2M2 9h2M20 15h2M20 9h2M9 2v2M9 20v2"/></svg>
+            <select id="modelSelect" class="select" aria-label="Model profile"></select>
+          </label>
+          <span class="usage" title="Session token usage">
+            <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+            <span id="usageLabel">0 tokens</span>
+          </span>
         </div>
         <div class="topbar-right">
-          <button id="clearChatBtn" class="pill" type="button">Clear</button>
-          <button id="toggleBrowserBtn" class="pill" type="button">Browser</button>
+          <button id="clearChatBtn" class="pill" type="button" title="Clear conversation">
+            <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
+            <span>Clear</span>
+          </button>
+          <button id="toggleBrowserBtn" class="pill" type="button" title="Toggle embedded browser pane">
+            <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+            <span>Browser</span>
+          </button>
         </div>
       </header>
 
@@ -374,25 +514,50 @@
         <aside class="sidebar">
           <div>
             <div class="section-title">
-              <span>WZD Skills</span>
-              <button id="syncSkillsBtn" class="mini-btn" type="button">Sync</button>
+              <span class="section-title-label">
+                <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
+                WZD Skills
+              </span>
+              <button id="syncSkillsBtn" class="mini-btn" type="button" title="Pull latest wzdlabs/wzd-skills">
+                <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+                Sync
+              </button>
             </div>
             <div id="skillList" class="skill-list"></div>
           </div>
 
           <div>
-            <div class="section-title"><span>Folders</span></div>
+            <div class="section-title">
+              <span class="section-title-label">
+                <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.93a2 2 0 0 1-1.66-.9l-.82-1.2A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13c0 1.1.9 2 2 2Z"/></svg>
+                Folders
+              </span>
+            </div>
             <div class="folder-card">
               <div class="folder-row">
-                <span style="font-size:11px;color:var(--faint);">Workspace (drafts)</span>
-                <button id="pickWorkspaceBtn" class="mini-btn" type="button">Pick</button>
+                <span class="folder-label">
+                  <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 14 1.5-2.9A2 2 0 0 1 9.24 10H20a2 2 0 0 1 1.94 2.5l-1.54 6a2 2 0 0 1-1.95 1.5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H18a2 2 0 0 1 2 2v2"/></svg>
+                  Workspace (drafts)
+                </span>
+                <button id="pickWorkspaceBtn" class="mini-btn" type="button">
+                  <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 10v6M9 13h6"/><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></svg>
+                  Pick
+                </button>
               </div>
               <div id="workspacePath" class="folder-path"></div>
               <div class="folder-row" style="margin-top:6px;">
-                <span style="font-size:11px;color:var(--faint);">Assets (read-only)</span>
+                <span class="folder-label">
+                  <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                  Assets (read-only)
+                </span>
                 <div style="display:flex;gap:4px;">
-                  <button id="pickAssetsBtn" class="mini-btn" type="button">Pick</button>
-                  <button id="clearAssetsBtn" class="mini-btn" type="button">Clear</button>
+                  <button id="pickAssetsBtn" class="mini-btn" type="button">
+                    <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+                    Pick
+                  </button>
+                  <button id="clearAssetsBtn" class="mini-btn" type="button" title="Unmount assets folder">
+                    <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                  </button>
                 </div>
               </div>
               <div id="assetsPath" class="folder-path">None mounted</div>
@@ -401,8 +566,14 @@
 
           <div>
             <div class="section-title">
-              <span>Connectors (MCP)</span>
-              <button id="toggleConnectorFormBtn" class="mini-btn" type="button">+ Add</button>
+              <span class="section-title-label">
+                <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22v-5"/><path d="M9 8V2"/><path d="M15 8V2"/><path d="M18 8v5a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4V8Z"/></svg>
+                Connectors (MCP)
+              </span>
+              <button id="toggleConnectorFormBtn" class="mini-btn" type="button">
+                <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                Add
+              </button>
             </div>
             <div id="connectorList" class="connector-list"></div>
             <form id="connectorForm" class="connector-form">
@@ -414,7 +585,7 @@
                 <option value="confirm">Approval required (safe)</option>
                 <option value="auto">Auto-approve (read-only)</option>
               </select>
-              <button class="btn-primary" type="submit">Save Connector</button>
+              <button class="btn-primary" type="submit" style="justify-content:center;">Save Connector</button>
             </form>
           </div>
         </aside>
@@ -424,26 +595,55 @@
           <div class="composer">
             <div id="attachmentStrip" class="attachment-strip"></div>
             <div class="composer-row">
-              <button id="attachImageBtn" class="pill" type="button">+ Image</button>
+              <button id="attachImageBtn" class="pill" type="button" title="Attach image for vision inspection">
+                <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h7"/><line x1="16" y1="5" x2="22" y2="5"/><line x1="19" y1="2" x2="19" y2="8"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg>
+                <span>Image</span>
+              </button>
               <textarea id="promptInput" rows="2" placeholder="Ask WZD to run a skill, inspect assets, or read the open browser tab..."></textarea>
-              <button id="sendBtn" class="btn-primary" type="button">Send</button>
+              <button id="sendBtn" class="btn-primary" type="button">
+                <span>Send</span>
+                <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/></svg>
+              </button>
             </div>
           </div>
         </main>
 
         <section class="browser-pane" aria-label="Embedded browser">
           <div class="browser-bar">
-            <button id="browserBack" class="mini-btn" type="button">←</button>
-            <button id="browserForward" class="mini-btn" type="button">→</button>
-            <button id="browserReload" class="mini-btn" type="button">↻</button>
-            <input id="browserUrl" value="https://wzd.sh" aria-label="Browser URL">
-            <button id="browserGo" class="mini-btn" type="button">Go</button>
+            <button id="browserBack" class="icon-btn" type="button" title="Back" aria-label="Back">
+              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+            </button>
+            <button id="browserForward" class="icon-btn" type="button" title="Forward" aria-label="Forward">
+              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+            </button>
+            <button id="browserReload" class="icon-btn" type="button" title="Reload" aria-label="Reload">
+              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+            </button>
+            <div class="url-wrap">
+              <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+              <input id="browserUrl" value="https://wzd.sh" aria-label="Browser URL">
+            </div>
+            <button id="browserGo" class="icon-btn" type="button" title="Navigate" aria-label="Go">
+              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+            </button>
           </div>
           <div class="browser-shortcuts">
-            <button class="mini-btn" data-url="https://www.klaviyo.com/login" type="button">Klaviyo</button>
-            <button class="mini-btn" data-url="https://adsmanager.facebook.com" type="button">Meta Ads</button>
-            <button class="mini-btn" data-url="https://www.notion.so" type="button">Notion</button>
-            <button class="mini-btn" data-url="https://wzd.sh" type="button">wzd.sh</button>
+            <button class="mini-btn" data-url="https://www.klaviyo.com/login" type="button">
+              <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+              Klaviyo
+            </button>
+            <button class="mini-btn" data-url="https://adsmanager.facebook.com" type="button">
+              <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>
+              Meta Ads
+            </button>
+            <button class="mini-btn" data-url="https://www.notion.so" type="button">
+              <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+              Notion
+            </button>
+            <button class="mini-btn" data-url="https://wzd.sh" type="button">
+              <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/></svg>
+              wzd.sh
+            </button>
           </div>
           <webview id="browserView" src="https://wzd.sh" partition="persist:wzd-browser"></webview>
         </section>

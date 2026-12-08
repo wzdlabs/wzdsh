@@ -1,3 +1,5 @@
+export {};
+
 type SkillSummary = {
   name: string;
   description: string;
@@ -93,6 +95,41 @@ declare global {
   }
 }
 
+const ICONS = {
+  search: `<svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>`,
+  mail: `<svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>`,
+  target: `<svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>`,
+  layers: `<svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>`,
+  globe: `<svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>`,
+  image: `<svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>`,
+  file: `<svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>`,
+  terminal: `<svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg>`,
+  plug: `<svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22v-5"/><path d="M9 8V2"/><path d="M15 8V2"/><path d="M18 8v5a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4V8Z"/></svg>`,
+  shield: `<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>`,
+  check: `<svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>`,
+  x: `<svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>`,
+  power: `<svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18.36 6.64a9 9 0 1 1-12.73 0"/><line x1="12" y1="2" x2="12" y2="12"/></svg>`,
+  trash: `<svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/></svg>`,
+  alert: `<svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>`,
+};
+
+function skillIcon(name: string): string {
+  const lower = name.toLowerCase();
+  if (lower.includes("scan") || lower.includes("research")) return ICONS.search;
+  if (lower.includes("email")) return ICONS.mail;
+  if (lower.includes("ads") || lower.includes("meta")) return ICONS.target;
+  return ICONS.layers;
+}
+
+function toolIcon(toolName: string): string {
+  if (toolName.startsWith("mcp_")) return ICONS.plug;
+  if (toolName.includes("image") || toolName.includes("screenshot")) return ICONS.image;
+  if (toolName.includes("browser") || toolName.includes("fetch")) return ICONS.globe;
+  if (toolName.includes("shell")) return ICONS.terminal;
+  if (toolName.includes("skill")) return ICONS.layers;
+  return ICONS.file;
+}
+
 const modelSelect = document.getElementById("modelSelect") as HTMLSelectElement;
 const usageLabel = document.getElementById("usageLabel")!;
 const skillList = document.getElementById("skillList")!;
@@ -143,7 +180,9 @@ function renderState(state: AppState): void {
       const btn = document.createElement("button");
       btn.type = "button";
       btn.className = `skill-item${state.activeSkill === skill.name ? " active" : ""}`;
-      btn.innerHTML = `<div class="skill-name">${escapeHtml(skill.name)}</div><div class="skill-desc">${escapeHtml(skill.description.slice(0, 92))}</div>`;
+      btn.innerHTML =
+        `<div class="skill-head"><span class="skill-icon">${skillIcon(skill.name)}</span><div class="skill-name">${escapeHtml(skill.name)}</div></div>` +
+        `<div class="skill-desc">${escapeHtml(skill.description.slice(0, 92))}</div>`;
       btn.addEventListener("click", async () => {
         const next = state.activeSkill === skill.name ? null : skill.name;
         renderState(await window.wzd.selectSkill(next));
@@ -170,7 +209,9 @@ function renderState(state: AppState): void {
       const toggleBtn = document.createElement("button");
       toggleBtn.type = "button";
       toggleBtn.className = "mini-btn";
-      toggleBtn.textContent = conn.enabled ? "On" : "Off";
+      toggleBtn.title = conn.enabled ? "Disable connector" : "Enable connector";
+      toggleBtn.innerHTML = `${ICONS.power}<span>${conn.enabled ? "On" : "Off"}</span>`;
+      if (conn.enabled) toggleBtn.style.color = "var(--ok)";
       toggleBtn.addEventListener("click", async () => {
         renderState(await window.wzd.toggleConnector(conn.id, !conn.enabled));
       });
@@ -178,7 +219,8 @@ function renderState(state: AppState): void {
       const removeBtn = document.createElement("button");
       removeBtn.type = "button";
       removeBtn.className = "mini-btn";
-      removeBtn.textContent = "×";
+      removeBtn.title = "Remove connector";
+      removeBtn.innerHTML = ICONS.trash;
       removeBtn.addEventListener("click", async () => {
         renderState(await window.wzd.removeConnector(conn.id));
       });
@@ -195,11 +237,11 @@ function renderAttachments(): void {
   pendingImages.forEach((img, index) => {
     const chip = document.createElement("span");
     chip.className = "attachment-chip";
-    chip.textContent = img.label ?? `image-${index + 1}`;
+    chip.innerHTML = `${ICONS.image}<span>${escapeHtml(img.label ?? `image-${index + 1}`)}</span>`;
     const remove = document.createElement("button");
     remove.type = "button";
     remove.className = "mini-btn";
-    remove.textContent = "×";
+    remove.innerHTML = ICONS.x;
     remove.addEventListener("click", () => {
       pendingImages.splice(index, 1);
       renderAttachments();
@@ -218,7 +260,10 @@ function appendUserMessage(text: string, images: ImageAttachment[]): void {
     note.style.fontSize = "11px";
     note.style.color = "#6f8fe8";
     note.style.marginTop = "6px";
-    note.textContent = `Attached: ${images.map((item) => item.label ?? "image").join(", ")}`;
+    note.style.display = "inline-flex";
+    note.style.alignItems = "center";
+    note.style.gap = "5px";
+    note.innerHTML = `${ICONS.image}<span>${escapeHtml(images.map((item) => item.label ?? "image").join(", "))}</span>`;
     el.append(note);
   }
   messagesEl.append(el);
@@ -228,15 +273,15 @@ function appendUserMessage(text: string, images: ImageAttachment[]): void {
 function appendAssistantMessage(markdown: string): void {
   const el = document.createElement("div");
   el.className = "msg assistant";
-  el.innerHTML = `<div class="label">wzd ›</div><div>${renderSimpleMarkdown(markdown)}</div>`;
+  el.innerHTML = `<div class="label">${ICONS.terminal}<span>wzd</span></div><div>${renderSimpleMarkdown(markdown)}</div>`;
   messagesEl.append(el);
   messagesEl.scrollTop = messagesEl.scrollHeight;
 }
 
-function appendToolPill(text: string, isError = false): void {
+function appendToolPill(iconHtml: string, text: string, isError = false): void {
   const el = document.createElement("div");
   el.className = `tool-pill${isError ? " error" : ""}`;
-  el.textContent = text;
+  el.innerHTML = `${iconHtml}<span>${escapeHtml(text)}</span>`;
   messagesEl.append(el);
   messagesEl.scrollTop = messagesEl.scrollHeight;
 }
@@ -277,7 +322,7 @@ async function handleSend(): Promise<void> {
   try {
     await window.wzd.send(text || "Inspect the attached image(s).", images);
   } catch (error) {
-    appendToolPill(`Error: ${error instanceof Error ? error.message : String(error)}`, true);
+    appendToolPill(ICONS.alert, `Error: ${error instanceof Error ? error.message : String(error)}`, true);
   } finally {
     sending = false;
     sendBtn.disabled = false;
@@ -286,11 +331,12 @@ async function handleSend(): Promise<void> {
 
 window.wzd.onEvent((event) => {
   if (event.type === "tool_call") {
-    appendToolPill(`▸ ${String(event.toolName)} ${String(event.summary)}`);
+    const toolName = String(event.toolName);
+    appendToolPill(toolIcon(toolName), `${toolName} ${String(event.summary)}`);
   } else if (event.type === "tool_result" && event.isError) {
-    appendToolPill(`✗ ${String(event.toolName)} ${String(event.summary)}`, true);
+    appendToolPill(ICONS.alert, `${String(event.toolName)} ${String(event.summary)}`, true);
   } else if (event.type === "approval_denied") {
-    appendToolPill(`denied: ${String(event.summary)}`, true);
+    appendToolPill(ICONS.x, `denied: ${String(event.summary)}`, true);
   } else if (event.type === "assistant_message") {
     const usage = event.usage as { totalTokens?: number } | undefined;
     if (usage?.totalTokens) {
@@ -304,24 +350,24 @@ window.wzd.onEvent((event) => {
 window.wzd.onApprovalRequest((request) => {
   const card = document.createElement("div");
   card.className = "approval-card";
-  card.innerHTML = `<div style="font-size:12px;font-weight:600;color:var(--accent);">APPROVAL REQUIRED · ${escapeHtml(request.toolName)}</div><pre>${escapeHtml(request.details)}</pre>`;
+  card.innerHTML = `<div class="approval-head">${ICONS.shield}<span>APPROVAL REQUIRED · ${escapeHtml(request.toolName)}</span></div><pre>${escapeHtml(request.details)}</pre>`;
   const actions = document.createElement("div");
   actions.className = "approval-actions";
 
   const approveBtn = document.createElement("button");
   approveBtn.type = "button";
   approveBtn.className = "btn-primary";
-  approveBtn.textContent = "Approve";
+  approveBtn.innerHTML = `${ICONS.check}<span>Approve</span>`;
 
   const denyBtn = document.createElement("button");
   denyBtn.type = "button";
   denyBtn.className = "btn-danger";
-  denyBtn.textContent = "Deny";
+  denyBtn.innerHTML = `${ICONS.x}<span>Deny</span>`;
 
   const finish = (approved: boolean) => {
     approveBtn.disabled = true;
     denyBtn.disabled = true;
-    actions.innerHTML = `<span style="font-size:11px;color:${approved ? "var(--accent)" : "var(--error)"};">${approved ? "Approved" : "Denied"}</span>`;
+    actions.innerHTML = `<span style="display:inline-flex;align-items:center;gap:5px;font-size:11px;color:${approved ? "var(--ok)" : "var(--error)"};">${approved ? ICONS.check : ICONS.x}${approved ? "Approved" : "Denied"}</span>`;
     window.wzd.respondApproval(request.requestId, approved);
   };
 
@@ -370,9 +416,9 @@ document.getElementById("syncSkillsBtn")!.addEventListener("click", async () => 
   try {
     const { state } = await window.wzd.syncSkills();
     renderState(state);
-    appendToolPill("Synced wzdlabs/wzd-skills");
+    appendToolPill(ICONS.check, "Synced wzdlabs/wzd-skills");
   } catch (error) {
-    appendToolPill(`Sync failed: ${error instanceof Error ? error.message : String(error)}`, true);
+    appendToolPill(ICONS.alert, `Sync failed: ${error instanceof Error ? error.message : String(error)}`, true);
   }
 });
 document.getElementById("pickWorkspaceBtn")!.addEventListener("click", async () => {
