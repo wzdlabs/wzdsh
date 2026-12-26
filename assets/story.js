@@ -1,8 +1,6 @@
 import { sampleScenes } from './scenes.js';
 
 const sequence = document.querySelector('.sequence');
-const hero = document.querySelector('.hero');
-const copy = hero.querySelector('.wrap');
 const story = document.querySelector('#story');
 const captions = [...story.querySelectorAll('p')];
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
@@ -82,30 +80,20 @@ function draw(time) {
   if (!still && Math.hypot(pointer.x - pointer.targetX, pointer.y - pointer.targetY) > .001) {
     scheduleDraw();
   }
-  const scroll = still ? 0 : clamp(1 - rect.top / hero.offsetHeight);
-  // Fade the stacked copy in place before moving the planet into its space.
-  const fade = mobile ? smooth((scroll - .035) / .28) : 0;
-  copy.style.transform = mobile ? `translateY(${Math.min(scroll, .32) * hero.offsetHeight}px)` : '';
-  copy.style.opacity = 1 - fade;
-  copy.style.visibility = fade === 1 ? 'hidden' : '';
-  const enter = smooth(scroll);
+  const enter = still ? 0 : smooth(1 - rect.top / height);
   const progress = still ? 0 : clamp(-rect.top / (rect.height - height)) * 3;
   const plane = smooth((progress - .8) / .4);
   const ship = smooth((progress - 1.8) / .4);
   const ratio = Math.min(devicePixelRatio, 2, Math.sqrt(2400000 / (width * height)));
-  const heroSize = mobile ? Math.min(width / 9, height * .058) :
-    Math.min(width * .055, height * .108, 115);
-  const heroX = mobile ? width / 2 : width / 2 + Math.min(width * .238, 395);
-  const center = mobile ? copy.offsetTop * .56 : height * .52;
-  const scale = mix(heroSize, Math.min(width / 10, height * .082), enter);
+  const planetSize = Math.min(width / 9, height * .137);
+  const scale = mix(planetSize, Math.min(width / 10, height * .082), enter);
   const morph = smooth((enter - .15) / .85);
   const view = mix(mix(-.06, .56, enter) - .37 * clamp(progress),
     mix(-.21 - .25 * clamp(progress-1), .49 - .32 * clamp(progress-2), ship), plane);
   render({
     width: Math.round(width * ratio), height: Math.round(height * ratio),
-    x: mix(heroX, width / 2, enter) * ratio,
-    y: mobile ? mix(center, height * .395, smooth((scroll - .3) / .7)) * ratio :
-      mix(center, height * .36, enter) * ratio,
+    x: width / 2 * ratio,
+    y: height * mix(.525, mobile ? .395 : .36, enter) * ratio,
     scale: scale * ratio,
     phase: morph + plane + ship,
     yaw: view + pointer.x * .29,
@@ -162,7 +150,6 @@ async function start() {
   setMotion();
   reducedMotion.addEventListener('change', setMotion);
   resize.observe(canvas);
-  resize.observe(hero);
   const gl = canvas.getContext('webgl2', { alpha: true, depth: false, antialias: false });
   if (!gl) return useFallback();
   try {
