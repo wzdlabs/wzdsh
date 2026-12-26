@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#191715">
     <title>WZD — Your AI workbench</title>
-    <meta name="description" content="Turn creative playbooks into repeatable AI workflows on desktop and in the terminal.">
+    <meta name="description" content="Turn your creative playbooks into repeatable AI workflows for research, ad copy, and email audits.">
     <meta property="og:title" content="WZD — Your AI workbench">
     <meta property="og:url" content="https://wzd.sh">
     <link rel="icon" href="/assets/mark.svg">
@@ -28,10 +28,10 @@
     </header>
     <main>
       <section class="hero" aria-labelledby="headline">
-        <svg class="lines" aria-hidden="true"></svg>
+        <svg class="lines" aria-hidden="true" viewBox="0 0 1000 700" preserveAspectRatio="none"></svg>
         <div class="wrap">
           <h1 id="headline">Your AI workbench</h1>
-          <p>WZD brings your <a href="#workflows">creative playbooks</a> and <a href="#faq">AI models</a> together, so you can run the same workflow on desktop or in the terminal.</p>
+          <p>Pair your <a href="#workflows">creative playbooks</a> with the <a href="#faq">AI models</a> you use. Turn each new brief into a first draft you can review and refine.</p>
           <a class="button" href="#story">How it works <span aria-hidden="true">→</span></a>
         </div>
       </section>
@@ -50,19 +50,25 @@
         <div>
           <div class="label">Workflows</div>
           <h2>From brief to draft.</h2>
-          <p>Point WZD at your brief, choose a skill and a model, then review the draft in your project folder. Try an example below.</p>
+          <p>Choose a workflow to see what WZD can draft for a new coffee brand.</p>
           <div class="choices" role="group" aria-label="Example workflows">
             <button type="button" aria-pressed="true" data-example="research">Market research</button>
             <button type="button" aria-pressed="false" data-example="ads">Ad copy</button>
             <button type="button" aria-pressed="false" data-example="email">Email audit</button>
           </div>
         </div>
-        <div class="terminal">
-          <div class="bar"><span aria-hidden="true">● ● ●</span> wzdsh &nbsp;/&nbsp; example</div>
-          <div class="session" aria-live="polite">
-            <code id="command">wzdsh run wzd-scan "Compare the brands in brief.md"</code>
-            <p id="result">Compare prices, offers, and customer complaints across competing stores.</p>
-            <div id="draft">Draft → market-scan.md</div>
+        <div class="example" aria-live="polite" aria-atomic="true">
+          <div data-sample="research">
+            <div class="label">Sample research plan</div>
+            <p>Compare how five coffee subscriptions help shoppers choose a bag. Which ones ask about brewing method, and which focus on roast?</p>
+          </div>
+          <div data-sample="ads" hidden>
+            <div class="label">Sample ad</div>
+            <p>French press or pour-over? Tell us how you brew and we’ll pick your first bag of coffee.</p>
+          </div>
+          <div data-sample="email" hidden>
+            <div class="label">Sample recommendation</div>
+            <p>The welcome email buries the first-order discount. Move it above the coffee guide so readers see it before they shop.</p>
           </div>
         </div>
       </section>
@@ -72,15 +78,15 @@
         <div>
           <details>
             <summary>Which models can I use?</summary>
-            <p>Connect your own OpenAI, Anthropic, Gemini, or OpenRouter API key, or use a local OpenAI-compatible endpoint. You can change models during a session.</p>
+            <p>You can connect OpenAI, Anthropic, Gemini, or OpenRouter with your own API key. You can also use a compatible local model.</p>
           </details>
           <details>
             <summary>What can WZD access?</summary>
-            <p>WZD reads and drafts in your selected workspace. Linked assets are read-only, and shell commands require approval by default. Your chosen model receives the context it needs for each request.</p>
+            <p>WZD reads and drafts in your selected workspace. Linked assets are read-only. Your chosen model receives the context it needs for each request.</p>
           </details>
           <details>
-            <summary>Do I need to use the terminal?</summary>
-            <p>No. The desktop app lets you pick folders, attach images, and review actions in a window. The CLI runs the same skills from your terminal.</p>
+            <summary>Can I work with images?</summary>
+            <p>Yes. Attach images alongside your brief in the desktop app and choose a model that supports images.</p>
           </details>
         </div>
       </section>

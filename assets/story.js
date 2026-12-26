@@ -1,26 +1,20 @@
-// Keep the parallel curves evenly spaced as the viewport changes shape.
+// Fan the curves out at each end and let them twist together on the right.
 const heroLines = document.querySelector('.lines');
-const lineObserver = new ResizeObserver(entries => {
-  for (const { target, contentRect: { width, height } } of entries) {
-    const step = Math.max(20, Math.min(width / 18, 54));
-    const sweep = Math.min(width * .28, height * .44);
-    const pattern = [];
-    target.setAttribute('viewBox', `0 0 ${width} ${height}`);
-    for (let x = -sweep * 2; x < width + sweep * 2; x += step) {
-      for (let i = 0; i <= 100; i++) {
-        const t = i / 100;
-        const offset = sweep * (Math.atan((.44 - t) * 7.4) + .35 * (.5 - t));
-        pattern.push(i ? 'L' : 'M', (x + offset).toFixed(1), (t * height).toFixed(1));
-      }
-    }
-    const path = document.createElementNS(target.namespaceURI, 'path');
-    path.setAttribute('fill', 'none');
-    path.setAttribute('stroke', 'currentColor');
-    path.setAttribute('d', pattern.join(' '));
-    target.replaceChildren(path);
-  }
-});
-lineObserver.observe(heroLines);
+const curves = [];
+for (let i = 0; i <= 42; i++) {
+  const t = i / 42;
+  curves.push(
+    `M -80 ${560 + 350*t}`,
+    `C 310 ${850 - 530*t} ${560 + 150*t} ${930 - 380*t} ${760 + 80*t} ${370 + 110*t}`,
+    `S ${800 + 540*t} ${-60 + 290*t} ${900 + 480*t} -120`,
+  );
+}
+const ribbon = document.createElementNS(heroLines.namespaceURI, 'path');
+ribbon.setAttribute('d', curves.join(' '));
+ribbon.setAttribute('fill', 'none');
+ribbon.setAttribute('stroke', 'currentColor');
+ribbon.setAttribute('vector-effect', 'non-scaling-stroke');
+heroLines.append(ribbon);
 
 const story = document.querySelector('#story');
 const canvas = story.querySelector('canvas');

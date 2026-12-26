@@ -40,7 +40,7 @@ header {
   top: 0;
   z-index: 2;
 }
-header .wrap, .logo, footer .wrap, .bar, summary {
+header .wrap, .logo, footer .wrap, summary {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -79,7 +79,7 @@ nav a:hover, footer a:hover { text-decoration: underline; text-underline-offset:
   min-height: calc(100svh - var(--head));
   padding-block: 50px;
 }
-.lines { position: absolute; width: 100%; height: 100%; color: var(--ink); opacity: .105; z-index: -1; stroke-width: 1.3 }
+.lines { position: absolute; width: 100%; height: 100%; color: var(--ink); opacity: .34; z-index: -1; mask-image: linear-gradient(105deg, #0002 12%, #0005 49%, black 80%) }
 h1, h2, .captions p {
   font-family: Fraunces, Georgia, serif;
   font-variation-settings: "SOFT" 55, "opsz" 54;
@@ -144,7 +144,7 @@ canvas { display: none }
   padding-block: clamp(70px, 8vw, 150px);
   border-top: 1px solid var(--line);
 }
-.label, footer, .bar { font: 14px Plex, monospace }
+.label, footer { font: 14px Plex, monospace }
 .label { text-transform: uppercase; letter-spacing: .08em; margin-bottom: 24px }
 .split p { margin: 24px 0; max-width: 44ch }
 .choices { display: flex; flex-wrap: wrap; gap: 10px }
@@ -158,16 +158,16 @@ canvas { display: none }
 }
 .choices button[aria-pressed="false"]:hover { background: #35312e }
 .choices [aria-pressed="true"] { background: var(--ink); color: var(--paper) }
-.terminal {
-  background: #24211f;
-  font: clamp(15px, 1.2vw, 20px)/1.7 Plex, monospace;
-  border-radius: 10px;
+.example { padding-left: 9%; border-left: 1px solid var(--line) }
+.example .label { color: var(--grey) }
+.example p {
+  font: 420 clamp(24px, 2.2vw, 38px)/1.24 Fraunces, Georgia, serif;
+  letter-spacing: -.035em;
+  color: var(--ink);
+  margin: 0;
+  min-height: 6.2em;
+  text-wrap: pretty;
 }
-.bar { padding: 16px 22px; color: var(--grey); border-bottom: 1px solid var(--line) }
-.session { padding: 8%; min-height: 17em }
-code { font: inherit }
-code::before { content: '$ ' }
-.session p { font-size: inherit; margin: 1.5em 0; color: var(--grey) }
 #faq { align-items: start }
 details { border-bottom: 1px solid var(--line) }
 summary { list-style: none; font-size: clamp(19px, 1.6vw, 27px); font-weight: 500; letter-spacing: -.035em; gap: 14px; padding: 1em 0 }
@@ -183,7 +183,8 @@ footer .wrap { border-top: 1px solid var(--line); padding: 24px 0 }
   .split { grid-template-columns: 1fr; gap: 36px }
   .choices { gap: 6px }
   .choices button { font-size: 14px; padding: 8px 9px }
-  .session { min-height: 20em }
+  .example { padding: 24px 0 0; border-left: 0; border-top: 1px solid var(--line) }
+  .lines { mask-image: linear-gradient(175deg, #000a, #0003 34% 65%, black 92%) }
   .hero p { font-size: clamp(15px, 3.2vw, 18px) }
 }
 @media (prefers-reduced-motion: no-preference) {
