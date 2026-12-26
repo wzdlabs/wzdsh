@@ -1,114 +1,15 @@
-// Fan out under the copy, then fold upward beside the headline.
-const heroLines = document.querySelector('.lines');
-const curves = [];
-for (let i = 0; i <= 28; i++) {
-  const t = i / 28;
-  curves.push(
-    `M 0 ${665 - 150*t}`,
-    `C 285 ${375 + 410*t} ${510 + 135*t} ${725 - 235*t} ${665 + 110*t} ${488 + 50*t}`,
-    `S ${901 + 72*t} ${120 + 230*t} ${950 + 75*t} 0`,
-  );
-}
-const ribbon = document.createElementNS(heroLines.namespaceURI, 'path');
-ribbon.setAttribute('d', curves.join(' '));
-ribbon.setAttribute('fill', 'none');
-ribbon.setAttribute('stroke', 'currentColor');
-ribbon.setAttribute('vector-effect', 'non-scaling-stroke');
-heroLines.append(ribbon);
+import { sampleScenes } from './scenes.js';
 
+const sequence = document.querySelector('.sequence');
+const hero = document.querySelector('.hero');
+const copy = hero.querySelector('.wrap');
 const story = document.querySelector('#story');
-const canvas = story.querySelector('canvas');
-const ctx = canvas.getContext('2d');
-const ink = getComputedStyle(canvas).color;
 const captions = [...story.querySelectorAll('p')];
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+const portrait = matchMedia('(max-width: 800px) and (orientation: portrait)');
 const clamp = n => Math.max(0, Math.min(1, n));
 const smooth = n => clamp(n) ** 2 * (3 - 2 * clamp(n));
-
-// Sample the same number of points in each scene so each speck has a destination.
-// Coordinates are in a 1000 by 620 drawing space with depth used for parallax.
-function makeScenes(count) {
-  let seed = 125;
-  function random() {
-    seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
-    return seed / 4294967296;
-  }
-  function bridge() {
-    // A row of stone vaults, with recessed inner faces and a stepped parapet.
-    while (true) {
-      const x = random() * 1120 - 60;
-      const y = random() * 510 + 58;
-      const u = (x + 220) % 474 - 237;
-      const top = 88 + x * .035;
-      const arch = 376 + x * .035 - Math.sqrt(Math.max(0, 193 ** 2 - u ** 2));
-      const rim = Math.hypot(u, y - 376 - x * .035);
-      if (y < top || y > 555 + 10 * Math.sin(x / 55)) continue;
-      const front = y < arch || Math.abs(u) > 193;
-      const inner = u > 0 && (Math.abs(u + 52) > 193 || y < arch + 34);
-      if (!front && !inner) continue;
-      const edge = y < top + 14 || (y < 376 && rim < 224) || Math.abs(u) > 212;
-      const shade = front ? (edge ? .65 : .33) : .96;
-      if (random() > shade + .13 * Math.cos(y / 6 + x / 180)) continue;
-      return [x, y, front ? .6 : .28, shade];
-    }
-  }
-  function ground() {
-    const x = random() * 1200 - 100;
-    const z = random();
-    const y = 371 + 260 * z + Math.sin(x / 62 + z * 4) * 21
-      - (1 - z) ** 4 * (65 + 60 * Math.cos(x / 147) + 17 * Math.sin(x / 26));
-    return [x, y, z, .08 + z * .7];
-  }
-  // The observer looks up toward the wing. Each row gives the height,
-  // center and half-width of a horizontal cross section of the coat or head.
-  const profile = [
-    [237, 404, 3], [241, 407, 14], [254, 409, 19], [265, 413, 17],
-    [273, 408, 11], [278, 406, 14], [286, 402, 31], [301, 401, 39],
-    [335, 402, 43], [356, 406, 39], [368, 403, 35], [407, 395, 46],
-  ];
-  function figure() {
-    const y = 237 + random() * 274;
-    let center, radius;
-    if (y < 407) {
-      const end = profile.findIndex(row => row[0] > y);
-      const [startY, ax, a] = profile[end - 1];
-      const [endY, bx, b] = profile[end];
-      const t = (y - startY) / (endY - startY);
-      center = ax + (bx - ax) * t;
-      radius = a + (b - a) * t;
-    } else {
-      const side = random() > .5 ? 1 : -1;
-      const t = (y - 407) / 104;
-      center = 401 + side * (18 + 12 * t) + (y > 501 ? 6 : 0);
-      radius = y > 501 ? 17 : 15 - 5 * t;
-    }
-    const theta = random() * Math.PI * 2;
-    return [center + Math.cos(theta) * radius, y, .75 + .06 * Math.sin(theta), .82];
-  }
-  const facets = [
-    [178, 102, 377, 153, .32],
-    [377, 153, 403, 204, .86],
-    [390, 141, 538, 188, .53],
-  ];
-  function plane() {
-    // Three facets sharing a folded leading edge.
-    const [ax, ay, bx, by, shade] = facets[Math.floor(random() * facets.length)];
-    const u = Math.sqrt(random());
-    const v = random();
-    return [731 + u * (ax - 731 + (bx - ax) * v), 35 + u * (ay - 35 + (by - ay) * v), .9, shade];
-  }
-  return Array.from({ length: count }, () => {
-    const r = random();
-    return {
-      from: random() < .76 ? bridge() : ground(),
-      to: r < .76 ? ground() : r < .85 ? figure() : plane(),
-      scatterX: random() * 270 - 135,
-      scatterY: random() * 230 - 115,
-      size: .65 + random() * .85,
-      opacity: .28 + random() * .72,
-    };
-  });
-}
+const mix = (a, b, t) => a + (b - a) * t;
 
 const words = captions.map(caption => {
   const spans = caption.textContent.split(' ').map(word => {
@@ -120,58 +21,159 @@ const words = captions.map(caption => {
   return spans;
 });
 
-let particles;
+// Use the same sampled models on browsers without WebGL2. Project fewer
+// points on the CPU and skip the shader's turbulence.
+function softwareCloud(canvas, scenes) {
+  const ctx = canvas.getContext('2d');
+  return ({ width, height, x, y, scale, pitch, yaw, phase }) => {
+    if (canvas.width !== width || canvas.height !== height) {
+      canvas.width = width;
+      canvas.height = height;
+    }
+    ctx.clearRect(0, 0, width, height);
+    ctx.fillStyle = '#fff6e6';
+    const index = Math.min(2, Math.floor(phase));
+    const a = scenes[index], b = scenes[index+1], t = smooth(phase-index);
+    const cp = Math.cos(pitch), sp = Math.sin(pitch), cy = Math.cos(yaw), sy = Math.sin(yaw);
+    for (let i = 0; i < a.length; i += 4) {
+      const px = mix(a[i], b[i], t), py = mix(a[i+1], b[i+1], t), pz = mix(a[i+2], b[i+2], t);
+      const rx = cy * px - sy * pz, rz = sy * px + cy * pz;
+      const depth = 14 / (14 - sp * py - cp * rz);
+      const ry = (cp * py - sp * rz) * depth;
+      const fade = clamp(5 - Math.abs(rx)) * clamp(3 - Math.abs(ry));
+      const size = Math.max(1, scale * depth * .022);
+      ctx.globalAlpha = clamp(mix(a[i+3], b[i+3], t) * fade);
+      ctx.fillRect(x + rx * scale * depth, y - ry * scale, size, size);
+    }
+  };
+}
+
+let canvas = sequence.querySelector('canvas');
+let render;
 let frame;
-function draw() {
+let previousTime = 0;
+let previousProgress;
+const pointer = { x: 0, y: 0, targetX: 0, targetY: 0 };
+
+function aim(event) {
+  if (event.type === 'pointermove' && event.pointerType === 'mouse') {
+    pointer.targetX = 2 * event.clientX / innerWidth - 1;
+    pointer.targetY = 2 * event.clientY / innerHeight - 1;
+  } else {
+    pointer.targetX = pointer.targetY = 0;
+  }
+  scheduleDraw();
+}
+
+function draw(time) {
   frame = null;
-  if (!story.classList.contains('animated')) return;
+  if (!render || (!reducedMotion.matches && sequence.getBoundingClientRect().bottom <= 0)) return;
+  const width = canvas.clientWidth, height = canvas.clientHeight;
+  if (!width || !height) return;
   const rect = story.getBoundingClientRect();
-  if (rect.bottom < 0 || rect.top > innerHeight) return;
-  const progress = -rect.top / (rect.height - canvas.parentElement.offsetHeight);
-  const mix = smooth((progress - .38) / .24);
-  const scatter = 4 * mix * (1 - mix);
-  const ratio = Math.min(devicePixelRatio, 2);
-  const width = Math.round(canvas.clientWidth * ratio);
-  const height = Math.round(canvas.clientHeight * ratio);
-  if (canvas.width !== width || canvas.height !== height) {
-    canvas.width = width;
-    canvas.height = height;
+  const mobile = portrait.matches;
+  const still = reducedMotion.matches;
+  // Dampen mouse movement independently of frame rate. Stop rendering
+  // once the camera settles, even if the pointer remains over the scene.
+  const easing = 1 - Math.exp(-Math.min(40, time - previousTime) / 115);
+  previousTime = time;
+  pointer.x = mix(pointer.x, pointer.targetX, easing);
+  pointer.y = mix(pointer.y, pointer.targetY, easing);
+  if (!still && Math.hypot(pointer.x - pointer.targetX, pointer.y - pointer.targetY) > .001) {
+    scheduleDraw();
   }
-  particles ??= makeScenes(17500);
-  ctx.clearRect(0, 0, width, height);
-  ctx.fillStyle = ink;
-  const scale = Math.min(width / 1000, height / 620);
-  const dot = Math.max(1, 2.6 * scale);
-  for (const { from, to, scatterX, scatterY, size, opacity } of particles) {
-    const depth = from[2] + (to[2] - from[2]) * mix;
-    const pan = (progress - .5) * (depth - .5) * 130;
-    const x = from[0] + (to[0] - from[0]) * mix + scatterX * scatter + pan;
-    const y = from[1] + (to[1] - from[1]) * mix + scatterY * scatter;
-    ctx.globalAlpha = opacity * (from[3] + (to[3] - from[3]) * mix) * (1 - .46 * scatter);
-    ctx.fillRect(width / 2 + (x - 500) * scale, y * scale, dot * size, dot * size);
-  }
+  const scroll = still ? 0 : clamp(1 - rect.top / hero.offsetHeight);
+  // Fade the stacked copy in place before moving the planet into its space.
+  const fade = mobile ? smooth((scroll - .035) / .28) : 0;
+  copy.style.transform = mobile ? `translateY(${Math.min(scroll, .32) * hero.offsetHeight}px)` : '';
+  copy.style.opacity = 1 - fade;
+  copy.style.visibility = fade === 1 ? 'hidden' : '';
+  const enter = smooth(scroll);
+  const progress = still ? 0 : clamp(-rect.top / (rect.height - height)) * 3;
+  const plane = smooth((progress - .8) / .4);
+  const ship = smooth((progress - 1.8) / .4);
+  const ratio = Math.min(devicePixelRatio, 2, Math.sqrt(2400000 / (width * height)));
+  const heroSize = mobile ? Math.min(width / 9, height * .058) :
+    Math.min(width * .055, height * .108, 115);
+  const heroX = mobile ? width / 2 : width / 2 + Math.min(width * .238, 395);
+  const center = mobile ? copy.offsetTop * .56 : height * .52;
+  const scale = mix(heroSize, Math.min(width / 10, height * .082), enter);
+  const morph = smooth((enter - .15) / .85);
+  const view = mix(mix(-.06, .56, enter) - .37 * clamp(progress),
+    mix(-.21 - .25 * clamp(progress-1), .49 - .32 * clamp(progress-2), ship), plane);
+  render({
+    width: Math.round(width * ratio), height: Math.round(height * ratio),
+    x: mix(heroX, width / 2, enter) * ratio,
+    y: mobile ? mix(center, height * .395, smooth((scroll - .3) / .7)) * ratio :
+      mix(center, height * .36, enter) * ratio,
+    scale: scale * ratio,
+    phase: morph + plane + ship,
+    yaw: view + pointer.x * .29,
+    pitch: .34 - .24*enter + .19*plane - .15*ship - pointer.y * .14,
+  });
+  if (still || progress === previousProgress) return;
+  previousProgress = progress;
   captions.forEach((caption, i) => {
-    caption.style.opacity = i ? smooth((progress - .5) * 10) : 1 - smooth((progress - .4) * 10);
-    const reveal = clamp((progress - i * .57 + .05) / .38);
+    const local = progress - i;
+    caption.style.opacity = (i ? smooth((local + .03) / .14) : 1) *
+      (i === captions.length - 1 ? 1 : 1 - smooth((local - .86) / .14));
+    const reveal = clamp((local + .08) / .82);
     words[i].forEach((word, j) => {
-      word.style.setProperty('--tone', .12 + .88 * clamp(reveal * words[i].length - j));
+      word.style.setProperty('--tone', .15 + .85 * clamp(reveal * words[i].length - j));
     });
   });
 }
+
 function scheduleDraw() {
   if (!frame) frame = requestAnimationFrame(draw);
 }
 function setMotion() {
-  const enabled = Boolean(ctx) && !reducedMotion.matches;
-  story.classList.toggle('animated', enabled);
-  if (enabled) {
-    window.addEventListener('scroll', scheduleDraw, { passive: true });
-    scheduleDraw();
-  } else {
+  previousProgress = undefined;
+  sequence.classList.toggle('animated', !reducedMotion.matches);
+  if (reducedMotion.matches) {
     window.removeEventListener('scroll', scheduleDraw);
+    window.removeEventListener('pointermove', aim);
+    document.documentElement.removeEventListener('pointerleave', aim);
+    window.removeEventListener('blur', aim);
+    pointer.x = pointer.y = pointer.targetX = pointer.targetY = 0;
     captions.forEach(caption => caption.style.removeProperty('opacity'));
+  } else {
+    window.addEventListener('scroll', scheduleDraw, { passive: true });
+    window.addEventListener('pointermove', aim, { passive: true });
+    document.documentElement.addEventListener('pointerleave', aim);
+    window.addEventListener('blur', aim);
+  }
+  scheduleDraw();
+}
+
+const resize = new ResizeObserver(scheduleDraw);
+function useFallback() {
+  // A canvas that acquired WebGL cannot subsequently provide a 2D context.
+  resize.unobserve(canvas);
+  const replacement = canvas.cloneNode(false);
+  canvas.replaceWith(replacement);
+  canvas = replacement;
+  resize.observe(canvas);
+  render = softwareCloud(canvas, sampleScenes(24000));
+  scheduleDraw();
+}
+
+async function start() {
+  setMotion();
+  reducedMotion.addEventListener('change', setMotion);
+  resize.observe(canvas);
+  resize.observe(hero);
+  const gl = canvas.getContext('webgl2', { alpha: true, depth: false, antialias: false });
+  if (!gl) return useFallback();
+  try {
+    const { createCloud } = await import('./cloud.js');
+    const count = canvas.clientWidth < 700 ? 64000 : 96000;
+    render = createCloud(canvas, gl, sampleScenes(count));
+    canvas.addEventListener('webglcontextlost', useFallback, { once: true });
+    scheduleDraw();
+  } catch (error) {
+    console.warn('Using software particles', error);
+    useFallback();
   }
 }
-new ResizeObserver(scheduleDraw).observe(canvas);
-reducedMotion.addEventListener('change', setMotion);
-setMotion();
+start();
