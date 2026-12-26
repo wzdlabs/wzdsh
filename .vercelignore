@@ -14,3 +14,5 @@ README.md
 bun.lock
 bunfig.toml
 node_modules
+AGENTS.md
+.github
