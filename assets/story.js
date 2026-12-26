@@ -1,12 +1,12 @@
-// Fan the curves out at each end and let them twist together on the right.
+// Fan out under the copy, then fold upward beside the headline.
 const heroLines = document.querySelector('.lines');
 const curves = [];
-for (let i = 0; i <= 42; i++) {
-  const t = i / 42;
+for (let i = 0; i <= 28; i++) {
+  const t = i / 28;
   curves.push(
-    `M -80 ${560 + 350*t}`,
-    `C 310 ${850 - 530*t} ${560 + 150*t} ${930 - 380*t} ${760 + 80*t} ${370 + 110*t}`,
-    `S ${800 + 540*t} ${-60 + 290*t} ${900 + 480*t} -120`,
+    `M 0 ${665 - 150*t}`,
+    `C 285 ${375 + 410*t} ${510 + 135*t} ${725 - 235*t} ${665 + 110*t} ${488 + 50*t}`,
+    `S ${901 + 72*t} ${120 + 230*t} ${950 + 75*t} 0`,
   );
 }
 const ribbon = document.createElementNS(heroLines.namespaceURI, 'path');
