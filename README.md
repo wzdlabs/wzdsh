@@ -15,7 +15,7 @@ Terminal agent powered by the independent [`wzdlabs/wzd-skills`](https://github.
   - Read and draft locally inside the active client workspace.
   - Refuses to write inside the shared `wzd-skills` directory.
   - Requires explicit `[y/N]` approval before executing shell commands.
-- **Serves `https://wzd.sh`** statically from root `index.html` + `vercel.json`.
+- **Serves `https://wzd.sh`** from the root `index.html` and `assets/`.
 
 ## Quick start
 
