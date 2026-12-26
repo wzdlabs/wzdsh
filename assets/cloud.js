@@ -6,6 +6,7 @@ import { WebGLRenderer, PerspectiveCamera, BufferGeometry, BufferAttribute,
 const vertexShader = `
   attribute vec4 globe, bridge, flight, ship;
   uniform float phase, pixelSize;
+  uniform vec4 rotation; // cos and sin of axial spin, then cos and sin of tilt
   varying float intensity;
 
   float hash(float n) {
@@ -17,6 +18,14 @@ const vertexShader = `
     float seed = hash(id);
     float stage = min(floor(phase), 2.);
     vec4 a = stage < 1. ? globe : stage < 2. ? bridge : flight;
+    if (stage < 1.) {
+      a.xz = mat2(rotation.x, -rotation.y, rotation.y, rotation.x) * a.xz;
+      if (length(a.xyz) < 1.79) {
+        float sun = max(0., (-a.x + a.y + .4*a.z) * .38);
+        a.w *= .1 + .84*sun;
+      }
+      a.xy = mat2(rotation.z, rotation.w, -rotation.w, rotation.z) * a.xy;
+    }
     vec4 b = stage < 1. ? bridge : stage < 2. ? flight : ship;
     float t = smoothstep(0., .78, phase - stage - .22 * seed);
     float burst = 4. * t * (1. - t);
@@ -68,7 +77,7 @@ export function createCloud(canvas, gl, scenes) {
     geometry.setAttribute(name, new BufferAttribute(scenes[i], 4));
   }
   geometry.setDrawRange(0, scenes[0].length / 4);
-  const uniforms = { phase: { value: 0 }, pixelSize: { value: 1 } };
+  const uniforms = { phase: { value: 0 }, pixelSize: { value: 1 }, rotation: { value: null } };
   const material = new ShaderMaterial({
     vertexShader, fragmentShader, uniforms, transparent: true,
     depthTest: false, depthWrite: false, blending: AdditiveBlending,
@@ -76,12 +85,13 @@ export function createCloud(canvas, gl, scenes) {
   const points = new Points(geometry, material);
   points.frustumCulled = false;
   scene.add(points);
-  return ({ width, height, x, y, scale, pitch, yaw, phase }) => {
+  return ({ width, height, x, y, scale, pitch, yaw, phase, rotation }) => {
     if (canvas.width !== width || canvas.height !== height) renderer.setSize(width, height, false);
     camera.fov = 360 / Math.PI * Math.atan(height / (28 * scale));
     camera.setViewOffset(width, height, width/2-x, height/2-y, width, height);
     points.rotation.set(pitch, -yaw, 0, 'XYZ');
     uniforms.phase.value = phase;
+    uniforms.rotation.value = rotation;
     uniforms.pixelSize.value = Math.max(1.25, scale * .027);
     renderer.render(scene, camera);
   };
