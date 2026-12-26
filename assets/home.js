@@ -1,29 +1,9 @@
-const examples = {
-  research: [
-    'wzdsh run wzd-scan "Compare the brands in brief.md"',
-    'Compare prices, offers, and customer complaints across competing stores.',
-    'market-scan.md',
-  ],
-  ads: [
-    'wzdsh run wzd-meta-ads "Draft ads from brief.md"',
-    'Write three ad concepts, each with a hook, a visual direction, and a call to action.',
-    'ad-concepts.md',
-  ],
-  email: [
-    'wzdsh run wzd-email-audit "Audit example.com"',
-    'Review the signup flow and welcome emails, then prioritize fixes for the next campaign.',
-    'email-audit.md',
-  ],
-};
-
 const choices = document.querySelectorAll('[data-example]');
+const samples = document.querySelectorAll('[data-sample]');
 for (const button of choices) {
   button.addEventListener('click', () => {
     for (const choice of choices) choice.setAttribute('aria-pressed', String(choice === button));
-    const [command, result, file] = examples[button.dataset.example];
-    document.querySelector('#command').textContent = command;
-    document.querySelector('#result').textContent = result;
-    document.querySelector('#draft').textContent = 'Draft → ' + file;
+    for (const sample of samples) sample.hidden = sample.dataset.sample !== button.dataset.example;
   });
 }
 
