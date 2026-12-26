@@ -40,6 +40,15 @@ header {
   top: 0;
   z-index: 2;
 }
+header::after {
+  content: "";
+  position: absolute;
+  inset: 100% 0 auto;
+  height: 24px;
+  background: linear-gradient(var(--paper), transparent);
+  pointer-events: none;
+  z-index: -1;
+}
 header .wrap, .logo, footer .wrap, summary {
   display: flex;
   align-items: center;
@@ -79,7 +88,19 @@ nav a:hover, footer a:hover { text-decoration: underline; text-underline-offset:
   min-height: calc(100svh - var(--head));
   padding-block: 50px;
 }
-.lines { position: absolute; width: 100%; height: 100%; color: var(--ink); opacity: .34; z-index: -1; mask-image: linear-gradient(105deg, #0002 12%, #0005 49%, black 80%) }
+.lines {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  color: var(--ink);
+  opacity: .34;
+  z-index: -1;
+  mask-image:
+    linear-gradient(to bottom, transparent, black 28% 76%, transparent),
+    linear-gradient(to right, transparent, #0007 32%, black 79%, transparent);
+  mask-composite: intersect;
+}
 h1, h2, .captions p {
   font-family: Fraunces, Georgia, serif;
   font-variation-settings: "SOFT" 55, "opsz" 54;
@@ -184,7 +205,11 @@ footer .wrap { border-top: 1px solid var(--line); padding: 24px 0 }
   .choices { gap: 6px }
   .choices button { font-size: 14px; padding: 8px 9px }
   .example { padding: 24px 0 0; border-left: 0; border-top: 1px solid var(--line) }
-  .lines { mask-image: linear-gradient(175deg, #000a, #0003 34% 65%, black 92%) }
+  .lines {
+    inset: auto 0 0;
+    height: 49%;
+    opacity: .32;
+  }
   .hero p { font-size: clamp(15px, 3.2vw, 18px) }
 }
 @media (prefers-reduced-motion: no-preference) {
