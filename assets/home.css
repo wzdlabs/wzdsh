@@ -88,46 +88,17 @@ nav a:hover, footer a:hover { text-decoration: underline; text-underline-offset:
   top: 0;
   width: 100%;
   height: 100svh;
-  margin-bottom: -100svh;
   pointer-events: none;
 }
-.hero {
-  position: relative;
-  display: grid;
-  align-items: center;
-  min-height: 100svh;
-  padding-block: var(--head) 32px;
-}
-h1, h2, .captions p {
+h2, .captions p {
   font-family: Fraunces, Georgia, serif;
   font-variation-settings: "SOFT" 55, "opsz" 54;
   font-weight: 535;
   line-height: 1.06;
   letter-spacing: -.055em;
 }
-h1 { font-size: min(8.3vw, 8.6rem); max-width: 6em; line-height: .97; letter-spacing: -.046em; margin-left: -.025em }
 h2 { font-size: clamp(40px, 5vw, 86px) }
 p { font-size: clamp(16px, 1.45vw, 23px); color: var(--grey); letter-spacing: -.016em }
-.hero p { max-width: min(43vw, 26em); margin: 1.7em 0 1.9em; text-wrap: pretty }
-.hero p a { text-decoration: underline dotted; text-underline-offset: .21em }
-.hero p a:hover { color: var(--ink) }
-.button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: .6em;
-  padding: .72em 1.42em;
-  background: var(--ink);
-  color: var(--paper);
-  border: 2px solid var(--ink);
-  border-radius: 8px;
-  font-size: clamp(14px, 3.2vw, 17px);
-  font-weight: 540;
-  letter-spacing: -.015em;
-  white-space: nowrap;
-}
-.button:hover { background: #dfd9d1; border-color: #dfd9d1 }
-.button span { font: 1.1em/1 Plex, monospace }
 #story { scroll-margin-top: calc(-1 * var(--head)) }
 .stage { text-align: center; padding-block: 12svh }
 .sequence:not(.animated) canvas { position: relative }
@@ -194,17 +165,11 @@ summary::after { content: '+'; font: 1.2em Plex, monospace }
 details[open] summary::after { content: '−' }
 .split details p { margin-top: 0; font-size: 17px }
 footer .wrap { border-top: 1px solid var(--line); padding: 24px 0 }
-@media (max-width: 800px) and (orientation: portrait) {
-  .hero { padding-block: 48svh 6svh; align-items: start }
-  h1 { font-size: min(10vw, 7.2svh); max-width: none }
-  .hero p { max-width: 31em; margin: 1.5em 0 }
-}
 @media (max-width: 800px) {
   .split { grid-template-columns: 1fr; gap: 36px }
   .choices { gap: 6px }
   .choices button { font-size: 14px; padding: 8px 9px }
   .example { padding: 24px 0 0; border-left: 0; border-top: 1px solid var(--line) }
-  .hero p { font-size: clamp(15px, 3.2vw, 18px) }
 }
 @media (prefers-reduced-motion: no-preference) {
   html { scroll-behavior: smooth }
