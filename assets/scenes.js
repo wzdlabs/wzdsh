@@ -32,9 +32,8 @@ function planet(u, v, w, part) {
     x = radius * cos(a);
     y = h * 1.78;
     z = radius * sin(a);
-    const bands = .68 + .18*sin(y*24 + 1.6*sin(a*3)) + .14*sin(y*69);
-    const sun = Math.max(0, (-x + y + .4*z) * .38);
-    light = (.1 + .84*sun) * bands;
+    // Keep the bands attached to the sphere. Lighting is applied after rotation.
+    light = .68 + .18*sin(y*24 + 1.6*sin(a*3)) + .14*sin(y*69);
   } else if (part < .96) {
     const radius = 2.18 + v * 1.72;
     if (v > .58 && v < .67 || v > .86 && v < .9) return null;
@@ -46,9 +45,7 @@ function planet(u, v, w, part) {
     // Sparse particles surround the rings.
     return [(u-.5)*10, (v-.5)*7, w*5-2.5, .16*w];
   }
-  // Tilt the equator and its rings together.
-  const tilt = .42;
-  return [x*cos(tilt) - y*sin(tilt), x*sin(tilt) + y*cos(tilt), z, light];
+  return [x, y, z, light];
 }
 
 function bridge(u, v, w, part) {

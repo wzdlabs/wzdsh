@@ -23,7 +23,7 @@ const words = captions.map(caption => {
 // points on the CPU and skip the shader's turbulence.
 function softwareCloud(canvas, scenes) {
   const ctx = canvas.getContext('2d');
-  return ({ width, height, x, y, scale, pitch, yaw, phase }) => {
+  return ({ width, height, x, y, scale, pitch, yaw, phase, rotation }) => {
     if (canvas.width !== width || canvas.height !== height) {
       canvas.width = width;
       canvas.height = height;
@@ -33,14 +33,26 @@ function softwareCloud(canvas, scenes) {
     const index = Math.min(2, Math.floor(phase));
     const a = scenes[index], b = scenes[index+1], t = smooth(phase-index);
     const cp = Math.cos(pitch), sp = Math.sin(pitch), cy = Math.cos(yaw), sy = Math.sin(yaw);
+    const [c, s, ct, st] = rotation;
     for (let i = 0; i < a.length; i += 4) {
-      const px = mix(a[i], b[i], t), py = mix(a[i+1], b[i+1], t), pz = mix(a[i+2], b[i+2], t);
+      let ax = a[i], ay = a[i+1], az = a[i+2], light = a[i+3];
+      if (index === 0) {
+        // Match the shader: spin about local Y, light the surface, then tilt.
+        const sx = c * ax + s * az;
+        az = c * az - s * ax;
+        if (sx*sx + ay*ay + az*az < 1.79 ** 2) {
+          light *= .1 + .84 * Math.max(0, (-sx + ay + .4*az) * .38);
+        }
+        ax = ct * sx - st * ay;
+        ay = st * sx + ct * ay;
+      }
+      const px = mix(ax, b[i], t), py = mix(ay, b[i+1], t), pz = mix(az, b[i+2], t);
       const rx = cy * px - sy * pz, rz = sy * px + cy * pz;
       const depth = 14 / (14 - sp * py - cp * rz);
       const ry = (cp * py - sp * rz) * depth;
       const fade = clamp(5 - Math.abs(rx)) * clamp(3 - Math.abs(ry));
       const size = Math.max(1, scale * depth * .022);
-      ctx.globalAlpha = clamp(mix(a[i+3], b[i+3], t) * fade);
+      ctx.globalAlpha = clamp(mix(light, b[i+3], t) * fade);
       ctx.fillRect(x + rx * scale * depth, y - ry * scale, size, size);
     }
   };
@@ -51,6 +63,9 @@ let render;
 let frame;
 let previousTime = 0;
 let previousProgress;
+let spin = 0;
+const radiansPerMs = 2 * Math.PI / 90000;
+const rotation = new Float32Array([1, 0, Math.cos(.42), Math.sin(.42)]);
 const pointer = { x: 0, y: 0, targetX: 0, targetY: 0 };
 
 function aim(event) {
@@ -71,15 +86,12 @@ function draw(time) {
   const rect = story.getBoundingClientRect();
   const mobile = portrait.matches;
   const still = reducedMotion.matches;
-  // Dampen mouse movement independently of frame rate. Stop rendering
-  // once the camera settles, even if the pointer remains over the scene.
-  const easing = 1 - Math.exp(-Math.min(40, time - previousTime) / 115);
+  // Clamp long gaps so returning to the tab never jumps the planet forward.
+  const elapsed = Math.min(100, time - previousTime);
+  const easing = 1 - Math.exp(-Math.min(40, elapsed) / 115);
   previousTime = time;
   pointer.x = mix(pointer.x, pointer.targetX, easing);
   pointer.y = mix(pointer.y, pointer.targetY, easing);
-  if (!still && Math.hypot(pointer.x - pointer.targetX, pointer.y - pointer.targetY) > .001) {
-    scheduleDraw();
-  }
   const enter = still ? 0 : smooth(1 - rect.top / height);
   const progress = still ? 0 : clamp(-rect.top / (rect.height - height)) * 3;
   const plane = smooth((progress - .8) / .4);
@@ -88,6 +100,16 @@ function draw(time) {
   const planetSize = Math.min(width / 9, height * .137);
   const scale = mix(planetSize, Math.min(width / 10, height * .082), enter);
   const morph = smooth((enter - .15) / .85);
+  // Only the planet needs continuous frames. Later scenes stay event-driven.
+  const spinning = !still && morph < 1;
+  if (spinning) {
+    spin = (spin + elapsed * radiansPerMs) % (2 * Math.PI);
+    rotation[0] = Math.cos(spin);
+    rotation[1] = Math.sin(spin);
+  }
+  if (spinning || (!still && Math.hypot(pointer.x - pointer.targetX, pointer.y - pointer.targetY) > .001)) {
+    scheduleDraw();
+  }
   const view = mix(mix(-.06, .56, enter) - .37 * clamp(progress),
     mix(-.21 - .25 * clamp(progress-1), .49 - .32 * clamp(progress-2), ship), plane);
   render({
@@ -96,6 +118,7 @@ function draw(time) {
     y: height * mix(.525, mobile ? .395 : .36, enter) * ratio,
     scale: scale * ratio,
     phase: morph + plane + ship,
+    rotation,
     yaw: view + pointer.x * .29,
     pitch: .34 - .24*enter + .19*plane - .15*ship - pointer.y * .14,
   });
